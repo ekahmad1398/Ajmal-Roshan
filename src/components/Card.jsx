@@ -1,6 +1,9 @@
 import { createElement, memo } from "react";
 import {
   Building2,
+  Globe2,
+  Hash,
+  House,
   Lock,
   Package,
   Phone,
@@ -40,7 +43,7 @@ const headerStyle = {
   background: "linear-gradient(to left, #4b6089, var(--theme-header, #062460), var(--theme-accent, #f97316))",
 };
 
-const Card = ({ item }) => {
+const FormatOneCard = ({ item }) => {
   const companyName = item.companyName || "شرکت خدمات انترنتی اجمل روشان";
   const logoSrc = item.logoSrc || "/logo.png";
   const leftLogoSrc = item.leftLogoSrc || "/logo.png";
@@ -200,5 +203,58 @@ const Card = ({ item }) => {
     </div>
   );
 };
+
+const FormatTwoCell = ({ icon: Icon, value, valueDir = "rtl", detail = "", className = "" }) => (
+  <div className={`format-two-cell ${className}`.trim()}>
+    {createElement(Icon, { className: "format-two-icon", "aria-hidden": true })}
+    <span className="format-two-text">
+      <span dir={valueDir} className="format-two-value">{value}</span>
+      {detail && <span dir="ltr" className="format-two-detail">{detail}</span>}
+    </span>
+  </div>
+);
+
+const FormatTwoCard = ({ item }) => {
+  const companyName = item.companyName || "شرکت خدمات انترنتی اجمل روشان";
+  const logoSrc = item.logoSrc || "/logo.png";
+
+  return (
+    <div dir="ltr" className="print-ready-card format-two-card">
+      <div className="format-two-content">
+        <div className="format-two-logo-panel">
+          <div className="format-two-logo-ring">
+            <img src={logoSrc} alt={companyName} className="format-two-logo" />
+          </div>
+        </div>
+
+        <div className="format-two-details">
+          <div className="format-two-row format-two-row--top">
+            <FormatTwoCell icon={User} value={item.username} valueDir="ltr" />
+            <FormatTwoCell icon={Lock} value={item.password} valueDir="ltr" />
+            <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} />
+          </div>
+          <div className="format-two-row format-two-row--bottom">
+            <FormatTwoCell icon={Hash} value={item.serialNumber} valueDir="ltr" />
+            <FormatTwoCell icon={House} value={item.agencyName} />
+            <FormatTwoCell icon={Phone} value={item.phoneNumber} valueDir="ltr" />
+          </div>
+        </div>
+      </div>
+
+      <div dir="rtl" className="format-two-footer">
+        <Globe2 className="format-two-footer-icon" aria-hidden="true" />
+        <span>
+          برای معلومات بسته خود،
+          <span dir="ltr" className="format-two-footer-ip"> {item.ipAddress || "10.11.12.13"} </span>
+          را در مرورگر تان جستجو کنید
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const Card = ({ item }) => (
+  item.cardFormat === "format2" ? <FormatTwoCard item={item} /> : <FormatOneCard item={item} />
+);
 
 export default memo(Card);

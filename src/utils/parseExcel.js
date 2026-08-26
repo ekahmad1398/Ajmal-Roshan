@@ -95,10 +95,15 @@ const extractPackageFromName = (value) => {
     return `${amount}${unit}`;
 };
 
-export const parseExcel = (file, callback) => {
-    const reader = new FileReader();
+export const parseExcel = (file, callback, onError) => {
+  const reader = new FileReader();
+
+  reader.onerror = () => {
+    onError?.();
+  };
 
     reader.onload = (event) => {
+      try {
         const data = new Uint8Array(event.target.result);
         const workbook = XLSX.read(data, { type: "array" });
         const result = [];
@@ -151,6 +156,9 @@ export const parseExcel = (file, callback) => {
         });
 
         callback(result);
+      } catch {
+        onError?.();
+      }
     };
 
     reader.readAsArrayBuffer(file);

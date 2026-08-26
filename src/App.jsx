@@ -18,14 +18,17 @@ import {
   Palette,
   Phone,
   Printer,
+  Router,
   Rows2,
+  Moon,
+  Sun,
   UploadCloud,
   UserSquare2,
   WalletCards,
   X,
 } from "lucide-react";
 import { FaHeart } from "react-icons/fa";
-import CardList, { CARDS_PER_PAGE } from "./components/CardList";
+import CardList, { CARDS_PER_PAGE, COMPACT_CARDS_PER_PAGE } from "./components/CardList";
 import { parseExcel } from "./utils/parseExcel";
 
 const defaultCompanyName = "شرکت خدمات انترنتی اجمل روشان";
@@ -34,6 +37,8 @@ const defaultSlogan = "Ajmal Roshan Fastest Forever";
 
 const initialFormState = {
   packageName: "",
+  price: "",
+  ipAddress: "",
   agencyName: "",
   phoneNumber: "",
   companyName: defaultCompanyName,
@@ -43,6 +48,7 @@ const initialFormState = {
   leftLogoName: "logo.png",
   showLeftLogo: false,
   slogan: defaultSlogan,
+  cardFormat: "format1",
   headerColor: "#062460",
   backgroundColor: "#f97316",
 };
@@ -55,6 +61,9 @@ function App() {
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
   const [previewPage, setPreviewPage] = useState(0);
   const [isPrintReady, setIsPrintReady] = useState(false);
+  const [isFormatChoiceVisible, setIsFormatChoiceVisible] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [themeMode, setThemeMode] = useState("dark");
   const fileInputRef = useRef(null);
   const logoInputRef = useRef(null);
   const leftLogoInputRef = useRef(null);
@@ -70,21 +79,48 @@ function App() {
     }
 
     setFileName(file.name);
-    parseExcel(file, (result) => {
-      startTransition(() => {
-        setRows(result);
-        setIsPreviewVisible(false);
-        setPreviewPage(0);
-        setIsPrintReady(false);
+    setUploadError("");
+    setIsFormatChoiceVisible(true);
+
+    try {
+      parseExcel(file, (result) => {
+        startTransition(() => {
+          setRows(result);
+          setIsPreviewVisible(false);
+          setPreviewPage(0);
+          setIsPrintReady(false);
+          setUploadError(
+            result.length === 0
+              ? "هیچ یوزرنیم و رمز معتبری در فایل پیدا نشد. ستون‌های Username و Password را بررسی کنید."
+              : "",
+          );
+        });
+      }, () => {
+        setRows([]);
+        setUploadError("فایل خوانده نشد. لطفاً یک فایل Excel یا CSV معتبر انتخاب کنید.");
       });
-    });
+    } catch {
+      setRows([]);
+      setUploadError("فایل خوانده نشد. لطفاً یک فایل Excel یا CSV معتبر انتخاب کنید.");
+    }
   };
 
   const handleMetaChange = (event) => {
     const { checked, name, type, value } = event.target;
     const nextValue = type === "checkbox" ? checked : value;
 
-    setCardMeta((current) => ({ ...current, [name]: nextValue }));
+    setCardMeta((current) => {
+      if (name === "cardFormat" && nextValue === "format2") {
+        return {
+          ...current,
+          cardFormat: nextValue,
+          headerColor: "#001e73",
+          backgroundColor: "#fe6004",
+        };
+      }
+
+      return { ...current, [name]: nextValue };
+    });
   };
 
   const revokeSelectedLogo = useCallback(() => {
@@ -171,6 +207,8 @@ function App() {
     setIsPreviewVisible(false);
     setPreviewPage(0);
     setIsPrintReady(false);
+    setIsFormatChoiceVisible(false);
+    setUploadError("");
     dragCounterRef.current = 0;
 
     if (fileInputRef.current) {
@@ -279,6 +317,8 @@ function App() {
       shouldRenderCards ? rows.map((item, index) => ({
         ...item,
         package: deferredCardMeta.packageName.trim() || item.package || "بدون بسته",
+        price: deferredCardMeta.price.trim(),
+        ipAddress: deferredCardMeta.ipAddress.trim(),
         agencyName: deferredCardMeta.agencyName.trim() || "نمایندگی ثبت نشده",
         phoneNumber: deferredCardMeta.phoneNumber.trim() || "شماره تماس ثبت نشده",
         companyName: deferredCardMeta.companyName.trim() || defaultCompanyName,
@@ -286,12 +326,15 @@ function App() {
         leftLogoSrc: deferredCardMeta.leftLogoSrc || defaultLogoSrc,
         showLeftLogo: deferredCardMeta.showLeftLogo,
         slogan: deferredCardMeta.slogan.trim() || defaultSlogan,
+        cardFormat: deferredCardMeta.cardFormat,
         serialNumber: `#${index + 1}`,
       })) : [],
     [
       rows,
       shouldRenderCards,
       deferredCardMeta.packageName,
+      deferredCardMeta.price,
+      deferredCardMeta.ipAddress,
       deferredCardMeta.agencyName,
       deferredCardMeta.phoneNumber,
       deferredCardMeta.companyName,
@@ -299,16 +342,30 @@ function App() {
       deferredCardMeta.leftLogoSrc,
       deferredCardMeta.showLeftLogo,
       deferredCardMeta.slogan,
+      deferredCardMeta.cardFormat,
     ],
   );
 
-  const previewPageCount = Math.ceil(rows.length / CARDS_PER_PAGE);
+  const previewPageCount = Math.ceil(
+    rows.length / (cardMeta.cardFormat === "format2" ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE),
+  );
 
   const showPreview = () => {
     setPreviewPage(0);
     startTransition(() => {
       setIsPreviewVisible(true);
     });
+  };
+
+  const chooseCardFormat = (cardFormat) => {
+    setCardMeta((current) => ({
+      ...current,
+      cardFormat,
+      ...(cardFormat === "format2"
+        ? { headerColor: "#001e73", backgroundColor: "#fe6004" }
+        : {}),
+    }));
+    setIsFormatChoiceVisible(false);
   };
 
   const pageStyle = useMemo(
@@ -320,7 +377,7 @@ function App() {
   );
 
   return (
-    <div className="app-shell min-h-screen font-[Calibri]" style={pageStyle}>
+    <div className={`app-shell theme-${themeMode} min-h-screen font-[Calibri]`} style={pageStyle}>
       <div className="screen-only animated-bg pointer-events-none fixed inset-0 overflow-hidden">
         <div className="animated-bg__gradient" />
         <div className="animated-bg__blob animated-bg__blob--one" />
@@ -354,6 +411,14 @@ function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+            <button
+              type="button"
+              onClick={() => setThemeMode((current) => current === "dark" ? "light" : "dark")}
+              className="theme-toggle flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-sm font-medium text-white backdrop-blur-xl"
+            >
+              {themeMode === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span dir="rtl">{themeMode === "dark" ? "حالت روشن" : "حالت تاریک"}</span>
+            </button>
             <label className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-white backdrop-blur-xl">
               <Palette className="h-4 w-4 text-orange-300" />
               <span dir="rtl" className="text-sm font-medium">
@@ -468,6 +533,9 @@ function App() {
                             <span dir="ltr">{rows.length}</span>
                             ریکورد با موفقیت بارگذاری شد
                           </p>
+                          {uploadError && (
+                            <p className="mt-2 max-w-xl text-sm text-amber-300">{uploadError}</p>
+                          )}
                         </div>
                       </div>
 
@@ -481,13 +549,14 @@ function App() {
                   </div>
                 </div>
 
-                <div className="rounded-[26px] border border-white/15 bg-slate-950/30 p-4 backdrop-blur-xl sm:p-5">
+                <div className="settings-card rounded-[26px] border border-white/15 bg-slate-950/30 p-4 backdrop-blur-xl sm:p-5">
                   <div dir="rtl" className="mb-4">
                     <h2 className="text-lg font-bold text-white sm:text-xl">اطلاعات کارت</h2>
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <label className="flex flex-col gap-2">
+                  <div className="settings-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
                       <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
                         <UserSquare2 className="h-4 w-4 text-orange-300" />
                         نام شرکت
@@ -498,6 +567,21 @@ function App() {
                         onChange={handleMetaChange}
                         dir="rtl"
                         placeholder={defaultCompanyName}
+                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
+                      />
+                    </label>
+
+                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "" : "hidden"}`}>
+                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
+                        <WalletCards className="h-4 w-4 text-orange-300" />
+                        قیمت بسته
+                      </span>
+                      <input
+                        name="price"
+                        value={cardMeta.price}
+                        onChange={handleMetaChange}
+                        dir="ltr"
+                        placeholder="مثال: 200 AFN"
                         className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
                       />
                     </label>
@@ -541,7 +625,7 @@ function App() {
                       </div>
                     </label>
 
-                    <label className="flex flex-col gap-2">
+                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
                       <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
                         <Palette className="h-4 w-4 text-orange-300" />
                         شعار شرکت
@@ -556,7 +640,7 @@ function App() {
                       />
                     </label>
 
-                    <div className="flex flex-col gap-2 rounded-xl border border-white/15 bg-white/10 p-3">
+                    <div className={`flex flex-col gap-2 rounded-xl border border-white/15 bg-white/10 p-3 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
                       <label className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2 text-sm font-medium text-white/80" dir="rtl">
                           <Rows2 className="h-4 w-4 text-orange-300" />
@@ -622,6 +706,21 @@ function App() {
                       />
                     </label>
 
+                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "sm:col-span-2 lg:col-span-3" : "hidden"}`}>
+                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
+                        <Router className="h-4 w-4 text-orange-300" />
+                        آی‌پی / آدرس معلومات
+                      </span>
+                      <input
+                        name="ipAddress"
+                        value={cardMeta.ipAddress}
+                        onChange={handleMetaChange}
+                        dir="ltr"
+                        placeholder="مثال: 10.11.12.13"
+                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
+                      />
+                    </label>
+
                     <label className="flex flex-col gap-2">
                       <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
                         <UserSquare2 className="h-4 w-4 text-orange-300" />
@@ -652,7 +751,7 @@ function App() {
                       />
                     </label>
 
-                    <label className="flex flex-col gap-2">
+                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
                       <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
                         <Palette className="h-4 w-4 text-orange-300" />
                         رنگ هیدر کارت
@@ -808,6 +907,26 @@ function App() {
           </div>
         </div>
       </footer>
+
+      {isFormatChoiceVisible && (
+        <div className="format-picker-overlay screen-only" role="dialog" aria-modal="true" aria-labelledby="format-picker-title">
+          <div dir="rtl" className="format-picker-modal">
+            <div className="format-picker-icon"><Rows2 className="h-7 w-7" /></div>
+            <h2 id="format-picker-title">فرمت کارت‌ها را انتخاب کنید</h2>
+            <p>برای فایل <span dir="ltr">{fileName}</span> کدام فرمت را می‌خواهید؟</p>
+            <div className="format-picker-options">
+              <button type="button" onClick={() => chooseCardFormat("format1")} className="format-option format-option--one">
+                <span className="format-option-title">فرمت اول</span>
+                <span>چیدمان کامل و کلاسیک</span>
+              </button>
+              <button type="button" onClick={() => chooseCardFormat("format2")} className="format-option format-option--two">
+                <span className="format-option-title">فرمت دوم</span>
+                <span>چیدمان فشرده با لوگوی حلقه‌ای</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
