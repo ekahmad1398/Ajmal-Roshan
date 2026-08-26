@@ -95,6 +95,85 @@ body::selection {
   opacity: 0.25;
 }
 
+.footer-credit-link {
+  position: relative;
+  display: inline-flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.28), rgba(255, 239, 244, 0.08)),
+    rgba(15, 23, 42, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 18px rgba(2, 10, 24, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease, filter 260ms ease;
+}
+
+.footer-credit-link::before,
+.footer-credit-link::after {
+  position: absolute;
+  border-radius: 999px;
+  content: "";
+  pointer-events: none;
+}
+
+.footer-credit-link::before {
+  inset: 5px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 72%);
+  opacity: 0.8;
+}
+
+.footer-credit-link::after {
+  inset: -3px;
+  background: radial-gradient(circle, rgba(166, 29, 52, 0.22), rgba(166, 29, 52, 0) 66%);
+  animation: footer-heart-glow 2s ease-in-out infinite;
+}
+
+.footer-heart-icon {
+  position: relative;
+  z-index: 1;
+  height: 0.95rem;
+  width: 0.95rem;
+  color: #c62845;
+  animation: footer-heart-bloom 2s ease-in-out infinite;
+}
+
+.footer-credit-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 22px rgba(166, 29, 52, 0.22);
+  filter: drop-shadow(0 4px 10px rgba(166, 29, 52, 0.24));
+}
+
+.footer-credit-link:hover::after,
+.footer-credit-link:hover .footer-heart-icon {
+  animation-duration: 0.8s;
+}
+
+@keyframes footer-heart-bloom {
+  0%, 48% { color: #c62845; transform: scale(1); filter: drop-shadow(0 0 0 rgba(241, 95, 127, 0)); }
+  50% { color: #c62845; transform: scale(1.11); filter: drop-shadow(0 0 10px rgba(166, 29, 52, 0.32)); }
+  52%, 100% { color: #d9d9d9; transform: scale(1); filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.14)); }
+}
+
+@keyframes footer-heart-glow {
+  0%, 76%, 100% { opacity: 0; transform: scale(0.88); }
+  86% { opacity: 0.56; transform: scale(0.98); }
+  94% { opacity: 0.12; transform: scale(1.07); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-credit-link::after,
+  .footer-heart-icon {
+    animation: none;
+  }
+}
+
 .print-only {
   display: none;
 }

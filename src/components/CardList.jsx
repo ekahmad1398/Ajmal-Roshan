@@ -1,31 +1,37 @@
 import { memo, useMemo } from "react";
 import Card from "./Card";
 
-const PAGE_SIZE = 21;
+export const CARDS_PER_PAGE = 21;
 
 const chunkCards = (data) => {
   const pages = [];
 
-  for (let index = 0; index < data.length; index += PAGE_SIZE) {
-    pages.push(data.slice(index, index + PAGE_SIZE));
+  for (let index = 0; index < data.length; index += CARDS_PER_PAGE) {
+    pages.push(data.slice(index, index + CARDS_PER_PAGE));
   }
 
   return pages;
 };
 
-const CardList = ({ data, paginate = false }) => {
+const CardList = ({ data, paginate = false, pageIndex = 0 }) => {
   const pages = useMemo(() => chunkCards(data), [data]);
   const pagesClassName = paginate ? "print-pages" : "preview-pages";
   const pageClassName = paginate ? "card-page print-page" : "card-page preview-page";
+  // The preview renders only one page; rendering every card at once makes big Excel files slow.
+  const visiblePages = paginate
+    ? pages.map((page, index) => ({ page, index }))
+    : pages[pageIndex]
+      ? [{ page: pages[pageIndex], index: pageIndex }]
+      : [];
 
   return (
     <div className={pagesClassName}>
-      {pages.map((page, pageIndex) => (
-        <div className={pageClassName} key={`page-${pageIndex}`}>
+      {visiblePages.map(({ page, index }) => (
+        <div className={pageClassName} key={`page-${index}`}>
           {page.map((item, cardIndex) => (
             <div
               className="print-card"
-              key={`page-${pageIndex}-card-${item.serialNumber ?? cardIndex}`}
+              key={`page-${index}-card-${item.serialNumber ?? cardIndex}`}
             >
               <Card item={item} />
             </div>

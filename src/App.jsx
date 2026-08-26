@@ -11,6 +11,8 @@ import React, {
 import {
   ArrowUp,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   FileSpreadsheet,
   Image,
   Palette,
@@ -22,7 +24,8 @@ import {
   WalletCards,
   X,
 } from "lucide-react";
-import CardList from "./components/CardList";
+import { FaHeart } from "react-icons/fa";
+import CardList, { CARDS_PER_PAGE } from "./components/CardList";
 import { parseExcel } from "./utils/parseExcel";
 
 const defaultCompanyName = "شرکت خدمات انترنتی اجمل روشان";
@@ -49,6 +52,8 @@ function App() {
   const [fileName, setFileName] = useState("");
   const [cardMeta, setCardMeta] = useState(initialFormState);
   const [isDragActive, setIsDragActive] = useState(false);
+  const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+  const [previewPage, setPreviewPage] = useState(0);
   const [isPrintReady, setIsPrintReady] = useState(false);
   const fileInputRef = useRef(null);
   const logoInputRef = useRef(null);
@@ -68,6 +73,8 @@ function App() {
     parseExcel(file, (result) => {
       startTransition(() => {
         setRows(result);
+        setIsPreviewVisible(false);
+        setPreviewPage(0);
         setIsPrintReady(false);
       });
     });
@@ -161,6 +168,8 @@ function App() {
     setFileName("");
     setCardMeta(initialFormState);
     setIsDragActive(false);
+    setIsPreviewVisible(false);
+    setPreviewPage(0);
     setIsPrintReady(false);
     dragCounterRef.current = 0;
 
@@ -264,9 +273,10 @@ function App() {
     handleFile(file);
   };
 
+  const shouldRenderCards = isPreviewVisible || isPrintReady;
   const cards = useMemo(
     () =>
-      rows.map((item, index) => ({
+      shouldRenderCards ? rows.map((item, index) => ({
         ...item,
         package: deferredCardMeta.packageName.trim() || item.package || "بدون بسته",
         agencyName: deferredCardMeta.agencyName.trim() || "نمایندگی ثبت نشده",
@@ -277,9 +287,10 @@ function App() {
         showLeftLogo: deferredCardMeta.showLeftLogo,
         slogan: deferredCardMeta.slogan.trim() || defaultSlogan,
         serialNumber: `#${index + 1}`,
-      })),
+      })) : [],
     [
       rows,
+      shouldRenderCards,
       deferredCardMeta.packageName,
       deferredCardMeta.agencyName,
       deferredCardMeta.phoneNumber,
@@ -290,6 +301,15 @@ function App() {
       deferredCardMeta.slogan,
     ],
   );
+
+  const previewPageCount = Math.ceil(rows.length / CARDS_PER_PAGE);
+
+  const showPreview = () => {
+    setPreviewPage(0);
+    startTransition(() => {
+      setIsPreviewVisible(true);
+    });
+  };
 
   const pageStyle = useMemo(
     () => ({
@@ -348,14 +368,14 @@ function App() {
               />
             </label>
 
-            {cards.length > 0 && (
+            {rows.length > 0 && (
               <div
                 dir="rtl"
                 className="rounded-2xl border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-xl"
               >
                 <span className="text-sm font-medium text-white/90">
                   <span className="ml-1 font-bold text-orange-300" dir="ltr">
-                    {cards.length}
+                    {rows.length}
                   </span>
                   کارت آماده
                 </span>
@@ -445,7 +465,7 @@ function App() {
                           <p className="mb-1 break-all text-lg font-bold text-white">{fileName}</p>
                           <p className="flex items-center gap-2 text-sm text-emerald-400">
                             <CheckCircle2 className="h-4 w-4" />
-                            <span dir="ltr">{cards.length}</span>
+                            <span dir="ltr">{rows.length}</span>
                             ریکورد با موفقیت بارگذاری شد
                           </p>
                         </div>
@@ -661,8 +681,17 @@ function App() {
             )}
           </div>
 
-          {cards.length > 0 && (
-            <div className="screen-only mb-8 flex justify-center sm:justify-end">
+          {rows.length > 0 && (
+            <div className="screen-only mb-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:justify-end">
+              <button
+                onClick={showPreview}
+                className="group relative w-full max-w-xs overflow-hidden rounded-2xl border border-white/25 bg-white/10 px-6 py-4 text-base font-bold text-white shadow-xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/15 sm:w-auto sm:max-w-none sm:px-8"
+              >
+                <span className="relative flex items-center justify-center gap-3">
+                  <Rows2 className="h-5 w-5" />
+                  نمایش کارت‌ها
+                </span>
+              </button>
               <button
                 onClick={handlePrint}
                 disabled={isPreparingPrint}
@@ -679,7 +708,7 @@ function App() {
                     "آماده‌سازی چاپ..."
                   ) : (
                     <>
-                      چاپ <span dir="ltr">{cards.length}</span> کارت
+                      چاپ <span dir="ltr">{rows.length}</span> کارت
                     </>
                   )}
                 </span>
@@ -687,21 +716,47 @@ function App() {
             </div>
           )}
 
-          {cards.length > 0 && (
+          {rows.length > 0 && (isPreviewVisible || isPrintReady) && (
             <div className="relative">
               <div className="absolute -inset-1 rounded-[32px] bg-[linear-gradient(120deg,var(--theme-header),var(--theme-accent))] blur-lg opacity-30" />
 
+              {isPreviewVisible && (
               <div className="screen-only relative rounded-[28px] border border-white/20 bg-white/5 p-4 backdrop-blur-xl sm:p-6 lg:p-8">
                 <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3" dir="rtl">
                   <div className="h-7 w-1.5 rounded-full bg-[linear-gradient(to_bottom,var(--theme-header),var(--theme-accent))]" />
                   <h2 className="text-lg font-bold text-white sm:text-xl">پیش‌نمایش کارت‌ها</h2>
                   <span className="text-sm text-white/40 sm:mr-auto" dir="ltr">
-                    {cards.length} عدد
+                    صفحه {previewPage + 1} از {previewPageCount}
                   </span>
                 </div>
 
-                <CardList data={cards} />
+                <CardList data={cards} pageIndex={previewPage} />
+
+                {previewPageCount > 1 && (
+                  <div className="mt-6 flex items-center justify-center gap-3" dir="rtl">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPage((current) => Math.max(current - 1, 0))}
+                      disabled={previewPage === 0}
+                      className="flex items-center gap-1 rounded-xl border border-white/20 px-4 py-2 text-sm text-white transition disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ChevronRight className="h-4 w-4" /> قبلی
+                    </button>
+                    <span className="text-sm text-white/70" dir="ltr">
+                      {previewPage + 1} / {previewPageCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPage((current) => Math.min(current + 1, previewPageCount - 1))}
+                      disabled={previewPage >= previewPageCount - 1}
+                      className="flex items-center gap-1 rounded-xl border border-white/20 px-4 py-2 text-sm text-white transition disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      بعدی <ChevronLeft className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </div>
+              )}
 
               {isPrintReady && (
                 <div id="printable-area" className="print-only">
@@ -734,10 +789,23 @@ function App() {
       </main>
 
       <footer className="screen-only relative mt-auto border-t border-white/10 bg-slate-950/30 backdrop-blur-xl">
-        <div className="mx-auto max-w-7xl px-4 py-5 text-center sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center sm:flex-row sm:px-6 sm:text-left">
           <p dir="ltr" className="text-xs tracking-wider text-slate-300/70">
             © 2026 Prepared by Ahmad Seyar Rasoli
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs tracking-wider text-slate-300/70">
+            <span>Developed by</span>
+            <a
+              href="https://portfolio-phi-olive-94.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="footer-credit-link"
+              aria-label="Ahmad Shah Gouhari portfolio"
+            >
+              <FaHeart className="footer-heart-icon" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
