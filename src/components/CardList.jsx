@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 import Card from "./Card";
 
 export const CARDS_PER_PAGE = 21;
-export const COMPACT_CARDS_PER_PAGE = 30;
+export const COMPACT_CARDS_PER_PAGE = 45;
 
 const getCardsPerPage = (data = []) => (
   data[0]?.cardFormat === "format2" ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE

@@ -825,9 +825,9 @@ body::selection {
 }
 
 .card-page--compact {
-  --sheet-rows: 10;
-  --sheet-card-height: 28.65mm;
-  --sheet-gap-y: 0.5mm;
+  --sheet-rows: 15;
+  --sheet-card-height: 19mm;
+  --sheet-gap-y: 0.4mm;
 }
 
 /* Format two: a compact horizontal card based on the supplied Roshan sample. */
@@ -835,74 +835,93 @@ body::selection {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 0.6mm solid var(--theme-accent, #fe6004);
-  border-radius: 4.5mm;
+  border: 0.35mm solid var(--theme-accent, #fe6004);
+  border-radius: 3.6mm;
   background: #fff;
   box-shadow: 0 0.7mm 1.6mm rgba(0, 30, 115, 0.18);
   color: #0b1733;
-  height: 23.5mm;
+  height: 18.5mm;
   align-self: center;
 }
 
 .format-two-content {
   display: flex;
+  position: relative;
   min-height: 0;
   flex: 1 1 auto;
-  padding: 0.55mm 1.1mm 0.45mm 0;
+  padding: 0.4mm 0.85mm 0.35mm 0;
+  background: #fff;
   direction: ltr;
+  z-index: 2;
+}
+
+.format-two-content::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto -3.45mm 0;
+  width: 15.5mm;
+  border-radius: 0 7.6mm 8.6mm 0;
+  background: linear-gradient(90deg, #e54f00, var(--theme-accent, #fe6004) 64%, #e65305);
+  content: "";
 }
 
 .format-two-logo-panel {
   display: flex;
-  width: 20mm;
-  flex: 0 0 20mm;
-  margin-left: -0.6mm;
+  width: 15.5mm;
+  flex: 0 0 15.5mm;
+  height: 15.5mm;
+  align-self: center;
+  aspect-ratio: 1;
+  margin-left: -0.35mm;
+  margin-bottom: -3.45mm;
+  transform: translateY(0.55mm);
+  padding-bottom: 2.45mm;
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: hidden;
-  border-radius: 0 50% 50% 0;
-  background: linear-gradient(135deg, #ff8b1e, var(--theme-accent, #fe6004) 58%, #df4d00);
-  box-shadow: inset 0 0 0 0.55mm rgba(255,255,255,.32), 0 0.35mm 0.8mm rgba(254,96,4,.2);
+  z-index: 2;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
 }
 
 .format-two-logo-panel::before {
-  position: absolute;
-  inset: 0.85mm 1.1mm 0.85mm 1.6mm;
-  border: 0.7mm solid rgba(255, 255, 255, 0.38);
-  border-radius: 50%;
-  content: "";
-  transform: rotate(-18deg);
+  display: none;
 }
 
 .format-two-logo-ring {
   display: grid;
   position: relative;
   z-index: 1;
-  width: 14.2mm;
-  height: 14.2mm;
+  width: 13.2mm;
+  height: 13.2mm;
   place-items: center;
   overflow: hidden;
-  border: 0.45mm solid #fff;
-  border-radius: 50%;
+  border: 0.9mm solid #fff;
+  border-radius: 60%;
   background: #fff;
-  box-shadow: 0 0.4mm 1.1mm rgba(0, 30, 115, .22);
+  box-shadow:
+    0 0 0 0.62mm rgba(255, 187, 109, 0.9),
+    0 0.9mm 1.35mm rgba(242, 89, 0, 0.38),
+    0 0.4mm 1.1mm rgba(0, 30, 115, .22);
 }
 
 .format-two-logo {
-  width: 11.6mm;
-  height: 11.6mm;
+  width: 9.6mm;
+  height: 9.6mm;
   object-fit: contain;
 }
 
 .format-two-details {
   display: flex;
+  position: relative;
+  z-index: 1;
   min-width: 0;
   flex: 1 1 auto;
   flex-direction: column;
   justify-content: center;
-  gap: 0.45mm;
-  padding: 0 0 0 0.8mm;
+  gap: 0.22mm;
+  padding: 0 0 0 0.55mm;
   direction: ltr;
 }
 
@@ -910,15 +929,26 @@ body::selection {
   display: grid;
   min-width: 0;
   align-items: center;
-  gap: 0.7mm;
+  gap: 0.38mm;
 }
 
 .format-two-row--top {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
 }
 
 .format-two-row--bottom {
-  grid-template-columns: .72fr 1.25fr 1.25fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.format-two-row--top .format-two-cell {
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.format-two-row--top .format-two-cell + .format-two-cell {
+  border-left: 0.22mm solid #bdc7d6;
 }
 
 .format-two-cell {
@@ -926,29 +956,29 @@ body::selection {
   min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: 0.65mm;
+  gap: 0.42mm;
   color: var(--theme-header, #001e73);
-  min-height: 5.35mm;
-  border: 0.28mm solid #e2e9f2;
-  border-radius: 2.1mm;
+  min-height: 4.4mm;
+  border: 0.2mm solid #e2e9f2;
+  border-radius: 1.65mm;
   background: #fff;
-  padding: 0.55mm 0.7mm;
-  font-size: 7.15px;
+  padding: 0.35mm 0.48mm;
+  font-size: 6.5px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
 }
 
 .format-two-row--bottom .format-two-cell {
-  min-height: 5.35mm;
+  min-height: 4.4mm;
   border-color: color-mix(in srgb, var(--theme-accent, #fe6004) 30%, white);
-  border-radius: 2.1mm;
+  border-radius: 1.65mm;
   background: color-mix(in srgb, var(--theme-accent, #fe6004) 13%, white);
 }
 
 .format-two-icon {
-  width: 2.85mm;
-  height: 2.85mm;
+  width: 2.35mm;
+  height: 2.35mm;
   flex: 0 0 auto;
   color: var(--theme-accent, #fe6004);
   stroke-width: 2.25;
@@ -964,38 +994,49 @@ body::selection {
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.25mm;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
   overflow: hidden;
 }
 
 .format-two-detail {
   overflow: hidden;
   color: var(--theme-accent, #fe6004);
-  font-size: 5.6px;
+  font-size: 6px;
   font-weight: 800;
   text-overflow: ellipsis;
 }
 
+.format-two-price-separator {
+  color: #68778d;
+  font-weight: 700;
+}
+
 .format-two-footer {
   display: flex;
-  min-height: 4.15mm;
-  flex: 0 0 4.15mm;
+  position: relative;
+  z-index: 1;
+  min-height: 4.45mm;
+  flex: 0 0 3.45mm;
   align-items: center;
   justify-content: center;
-  border-radius: 0 0 3.8mm 3.8mm;
-  background: linear-gradient(90deg, var(--theme-header, #001e73), #073b9e 52%, var(--theme-accent, #fe6004));
-  padding: 0.45mm 1.2mm;
+  border-radius: 0 3.2mm 3.2mm 0;
+  background: linear-gradient(90deg, #e54f00, var(--theme-accent, #fe6004) 54%, #c93d00);
+  width: calc(100% - 1.4mm);
+  align-self: flex-start;
+  margin-right: 1.4mm;
+  padding: 0.32mm 1.1mm 0.32mm 0.65mm;
   color: #fff;
-  font-size: 5.55px;
+  font-size: 5.05px;
   font-weight: 700;
   line-height: 1.2;
-  text-align: center;
+  text-align: center;;
 }
 
 .format-two-footer-icon {
-  width: 2.7mm;
-  height: 2.7mm;
+  width: 2.25mm;
+  height: 2.25mm;
   flex: 0 0 auto;
   color: #fff;
 }
@@ -1008,7 +1049,7 @@ body::selection {
 
 .preview-page .format-two-card,
 .print-page .format-two-card {
-  height: 23.5mm !important;
+  height: 18.5mm !important;
   align-self: center;
 }
 

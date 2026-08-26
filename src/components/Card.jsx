@@ -208,8 +208,9 @@ const FormatTwoCell = ({ icon: Icon, value, valueDir = "rtl", detail = "", class
   <div className={`format-two-cell ${className}`.trim()}>
     {createElement(Icon, { className: "format-two-icon", "aria-hidden": true })}
     <span className="format-two-text">
-      <span dir={valueDir} className="format-two-value">{value}</span>
-      {detail && <span dir="ltr" className="format-two-detail">{detail}</span>}
+      <span dir={valueDir} className="format-two-value">
+        {value}{detail && <><span className="format-two-price-separator"> - </span><span dir="ltr" className="format-two-detail">{detail}</span></>}
+      </span>
     </span>
   </div>
 );
@@ -242,12 +243,12 @@ const FormatTwoCard = ({ item }) => {
       </div>
 
       <div dir="rtl" className="format-two-footer">
-        <Globe2 className="format-two-footer-icon" aria-hidden="true" />
         <span>
           برای معلومات بسته خود،
           <span dir="ltr" className="format-two-footer-ip"> {item.ipAddress || "10.11.12.13"} </span>
           را در مرورگر تان جستجو کنید
         </span>
+        <Globe2 className="format-two-footer-icon" aria-hidden="true" />
       </div>
     </div>
   );
