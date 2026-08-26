@@ -145,10 +145,9 @@ const Card = ({ item }) => {
               valueClassName="card-cell-value--primary"
             />
             <InfoCell
-              icon={Lock}
-              label="رمز"
-              value={item.password}
-              valueDir="ltr"
+              icon={Building2}
+              label="نمایندگی"
+              value={item.agencyName}
               labelClassName="card-cell-label--primary"
               valueClassName="card-cell-value--primary"
             />
@@ -156,9 +155,10 @@ const Card = ({ item }) => {
 
           <div className="card-row card-row-split">
             <InfoCell
-              icon={Building2}
-              label="نمایندگی"
-              value={item.agencyName}
+              icon={Lock}
+              label="رمز"
+              value={item.password}
+              valueDir="ltr"
               labelClassName="card-cell-label--primary"
               valueClassName="card-cell-value--primary"
             />
