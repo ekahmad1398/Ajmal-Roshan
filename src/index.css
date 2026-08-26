@@ -1031,7 +1031,19 @@ body::selection {
   font-size: 5.05px;
   font-weight: 700;
   line-height: 1.2;
-  text-align: center;;
+  text-align: center;
+}
+
+.format-two-footer::before {
+  position: absolute;
+  top: -0.9mm;
+  left: 34%;
+  width: 14mm;
+  height: 1.9mm;
+  border-top: 0.28mm solid rgba(255, 236, 217, 0.6);
+  border-radius: 50%;
+  content: "";
+  opacity: 0.8;
 }
 
 .format-two-footer-icon {

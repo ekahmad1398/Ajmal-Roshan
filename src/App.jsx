@@ -50,7 +50,7 @@ const initialFormState = {
   slogan: defaultSlogan,
   cardFormat: "format1",
   headerColor: "#062460",
-  backgroundColor: "#f97316",
+  backgroundColor: "#e48a0c",
 };
 
 function App() {
