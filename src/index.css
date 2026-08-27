@@ -1048,7 +1048,7 @@ body::selection {
   align-self: flex-start;
   margin-right: 1.4mm;
   padding: 0.32mm 1.1mm 0.32mm 0.65mm;
-  color: #fff;
+  color: #000000;
   font-size: 6.3px;
   font-weight: 700;
   line-height: 1.2;
@@ -1101,7 +1101,7 @@ body::selection {
 }
 
 .format-two-footer-ip {
-  color: #fff;
+  color: #062460;
   font-weight: 900;
   letter-spacing: 0.04em;
 }
