@@ -842,7 +842,9 @@ body::selection {
   background: #fff;
   box-shadow: 0 0.7mm 1.6mm rgba(0, 30, 115, 0.18);
   color: #0b1733;
-  height: 18.5mm;
+  /* Let the card grow when the first-row values need more than one line. */
+  min-height: 18.5mm;
+  height: auto;
   align-self: center;
 }
 
@@ -937,6 +939,7 @@ body::selection {
 .format-two-row--top {
   /* Match the bottom-row column boundaries so the divider lines align. */
   grid-template-columns: 17.5mm 12mm minmax(0, 1fr);
+  grid-auto-rows: minmax(5.4mm, auto);
   gap: 0;
 }
 
@@ -946,13 +949,29 @@ body::selection {
 }
 
 .format-two-row--top .format-two-cell {
+  align-self: stretch;
   border-width: 0;
   border-radius: 0;
   background: transparent;
+  white-space: normal;
 }
 
 .format-two-row--top .format-two-cell + .format-two-cell {
   border-left: 0.22mm solid #bdc7d6;
+}
+
+/* Do not truncate long values in the first row; its grid row grows instead. */
+.format-two-row--top .format-two-text,
+.format-two-row--top .format-two-value,
+.format-two-row--top .format-two-detail {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.format-two-row--top .format-two-value {
+  line-height: 1.15;
 }
 
 .format-two-cell {
@@ -1108,7 +1127,8 @@ body::selection {
 
 .preview-page .format-two-card,
 .print-page .format-two-card {
-  height: 18.5mm !important;
+  min-height: 18.5mm;
+  height: auto !important;
   align-self: center;
 }
 
