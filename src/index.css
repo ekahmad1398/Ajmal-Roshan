@@ -980,8 +980,8 @@ body::selection {
 }
 
 .format-two-icon {
-  width: 2.35mm;
-  height: 2.35mm;
+  width: 3.5mm;
+  height: 3.5mm;
   flex: 0 0 auto;
   color: var(--theme-accent, #fe6004);
   stroke-width: 2.25;
@@ -990,7 +990,7 @@ body::selection {
 .format-two-value {
   min-width: 0;
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: 10.25px;
   font-weight: 900;
   text-overflow: ellipsis;
 }
@@ -1008,8 +1008,8 @@ body::selection {
 .format-two-detail {
   overflow: hidden;
   color: var(--theme-accent, #fe6004);
-  font-size: 7.4px;
-  font-weight: 800;
+  font-size: 10px;
+  font-weight: 900;
   text-overflow: ellipsis;
 }
 
@@ -1025,7 +1025,9 @@ body::selection {
   min-height: 4.45mm;
   flex: 0 0 3.45mm;
   align-items: center;
-  justify-content: center;
+  justify-content: right;
+  margin-left: -4.35mm;
+  padding-right: 5.35mm;
   border-radius: 0 3.2mm 3.2mm 0;
   background: linear-gradient(90deg, #e54f00, var(--theme-accent, #fe6004) 54%, #c93d00);
   width: calc(100% - 1.4mm);
@@ -1033,7 +1035,7 @@ body::selection {
   margin-right: 1.4mm;
   padding: 0.32mm 1.1mm 0.32mm 0.65mm;
   color: #fff;
-  font-size: 5.05px;
+  font-size: 6.5px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
