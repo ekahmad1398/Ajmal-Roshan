@@ -743,9 +743,11 @@ function App() {
                             className="w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-sm text-white outline-none transition focus:border-orange-400"
                           >
                             <option value="">بدون تغییر</option>
+                            <option value="4">۴ کاراکتر</option>
                             <option value="5">۵ کاراکتر</option>
                             <option value="6">۶ کاراکتر</option>
                             <option value="7">۷ کاراکتر</option>
+                            <option value="8">۸ کاراکتر</option>
                           </select>
                         </label>
 
@@ -761,9 +763,11 @@ function App() {
                             className="w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-sm text-white outline-none transition focus:border-orange-400"
                           >
                             <option value="">بدون تغییر</option>
+                            <option value="4">۴ کاراکتر</option>
                             <option value="5">۵ کاراکتر</option>
                             <option value="6">۶ کاراکتر</option>
                             <option value="7">۷ کاراکتر</option>
+                            <option value="8">۸ کاراکتر</option>
                           </select>
                         </label>
                       </div>
