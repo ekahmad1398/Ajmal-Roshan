@@ -936,7 +936,7 @@ body::selection {
 
 .format-two-row--top {
   /* Match the bottom-row column boundaries so the divider lines align. */
-  grid-template-columns: 14mm 14mm minmax(0, 1fr);
+  grid-template-columns: 17.5mm 12mm minmax(0, 1fr);
   gap: 0;
 }
 
