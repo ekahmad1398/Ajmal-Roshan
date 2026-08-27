@@ -2,7 +2,7 @@ import { createElement, memo } from "react";
 import {
   Building2,
   Globe2,
-  Hash,
+  Tag,
   House,
   Lock,
   Package,
@@ -235,7 +235,7 @@ const FormatTwoCard = ({ item }) => {
             <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} />
           </div>
           <div className="format-two-row format-two-row--bottom">
-            <FormatTwoCell icon={Hash} value={item.serialNumber} valueDir="ltr" />
+            <FormatTwoCell icon={Tag  } value={item.serialNumber} valueDir="ltr" />
             <FormatTwoCell icon={House} value={item.agencyName} />
             <FormatTwoCell icon={Phone} value={item.phoneNumber} valueDir="ltr" />
           </div>

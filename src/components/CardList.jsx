@@ -2,7 +2,8 @@ import { memo, useMemo } from "react";
 import Card from "./Card";
 
 export const CARDS_PER_PAGE = 21;
-export const COMPACT_CARDS_PER_PAGE = 45;
+// 14 rows of three cards in format two leave a clear cutting gap between rows.
+export const COMPACT_CARDS_PER_PAGE = 42;
 
 const getCardsPerPage = (data = []) => (
   data[0]?.cardFormat === "format2" ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE

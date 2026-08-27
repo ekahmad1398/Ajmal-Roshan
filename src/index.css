@@ -825,9 +825,10 @@ body::selection {
 }
 
 .card-page--compact {
-  --sheet-rows: 15;
-  --sheet-card-height: 19mm;
-  --sheet-gap-y: 0.4mm;
+  /* 14 rows leave a visible white gap between cards for easier cutting. */
+  --sheet-rows: 14;
+  --sheet-card-height: 18.5mm;
+  --sheet-gap-y: 2.46mm;
 }
 
 /* Format two: a compact horizontal card based on the supplied Roshan sample. */
@@ -929,16 +930,18 @@ body::selection {
   display: grid;
   min-width: 0;
   align-items: center;
-  gap: 0.38mm;
+  gap: 0.22mm;
 }
 
 .format-two-row--top {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Match the bottom-row column boundaries so the divider lines align. */
+  grid-template-columns: 14mm 14mm minmax(0, 1fr);
   gap: 0;
 }
 
 .format-two-row--bottom {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The phone cell takes the remaining width; the adjacent cells stay compact. */
+  grid-template-columns: 14mm 14mm minmax(0, 1fr);
 }
 
 .format-two-row--top .format-two-cell {
@@ -958,19 +961,19 @@ body::selection {
   justify-content: center;
   gap: 0.42mm;
   color: var(--theme-header, #001e73);
-  min-height: 4.4mm;
+  min-height: 5.4mm;
   border: 0.2mm solid #e2e9f2;
   border-radius: 1.65mm;
   background: #fff;
   padding: 0.35mm 0.48mm;
-  font-size: 6.5px;
+  font-size: 10.25px;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
 }
 
 .format-two-row--bottom .format-two-cell {
-  min-height: 4.4mm;
+  min-height: 3.4mm;
   border-color: color-mix(in srgb, var(--theme-accent, #fe6004) 30%, white);
   border-radius: 1.65mm;
   background: color-mix(in srgb, var(--theme-accent, #fe6004) 13%, white);
@@ -987,6 +990,8 @@ body::selection {
 .format-two-value {
   min-width: 0;
   overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 900;
   text-overflow: ellipsis;
 }
 
@@ -1003,7 +1008,7 @@ body::selection {
 .format-two-detail {
   overflow: hidden;
   color: var(--theme-accent, #fe6004);
-  font-size: 6px;
+  font-size: 7.4px;
   font-weight: 800;
   text-overflow: ellipsis;
 }
