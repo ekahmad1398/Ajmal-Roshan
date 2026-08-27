@@ -235,14 +235,17 @@ const FormatTwoCard = ({ item }) => {
             <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} />
           </div>
           <div className="format-two-row format-two-row--bottom">
-            <FormatTwoCell icon={Tag  } value={item.serialNumber} valueDir="ltr" />
-            <FormatTwoCell icon={House} value={item.agencyName} />
+            <FormatTwoCell icon={House} value={item.agencyName} className="format-two-cell--agency" />
             <FormatTwoCell icon={Phone} value={item.phoneNumber} valueDir="ltr" />
           </div>
         </div>
       </div>
 
       <div dir="rtl" className="format-two-footer">
+        <span dir="ltr" className="format-two-footer-serial">
+          <Tag className="format-two-footer-serial-icon" aria-hidden="true" />
+          {item.serialNumber}
+        </span>
         <span>
           برای معلومات بسته خود،
           <span dir="ltr" className="format-two-footer-ip"> {item.ipAddress || "10.11.12.13"} </span>

@@ -833,6 +833,7 @@ body::selection {
 
 /* Format two: a compact horizontal card based on the supplied Roshan sample. */
 .format-two-card {
+  --theme-accent: rgb(228, 138, 12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -940,8 +941,8 @@ body::selection {
 }
 
 .format-two-row--bottom {
-  /* The phone cell takes the remaining width; the adjacent cells stay compact. */
-  grid-template-columns: 14mm 14mm minmax(0, 1fr);
+  /* The agency ends exactly at the second divider in the top row. */
+  grid-template-columns: 28mm minmax(0, 1fr);
 }
 
 .format-two-row--top .format-two-cell {
@@ -977,6 +978,19 @@ body::selection {
   border-color: color-mix(in srgb, var(--theme-accent, #fe6004) 30%, white);
   border-radius: 1.65mm;
   background: color-mix(in srgb, var(--theme-accent, #fe6004) 13%, white);
+}
+
+.format-two-cell--agency,
+.format-two-cell--agency .format-two-text,
+.format-two-cell--agency .format-two-value {
+  overflow: visible;
+  white-space: normal;
+}
+
+.format-two-cell--agency .format-two-value {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .format-two-icon {
@@ -1023,10 +1037,10 @@ body::selection {
   position: relative;
   z-index: 1;
   min-height: 4.45mm;
-  flex: 0 0 3.45mm;
+  flex: 0 0 1.45mm;
   align-items: center;
   justify-content: right;
-  margin-left: -4.35mm;
+  margin-left: -7.55mm;
   padding-right: 5.35mm;
   border-radius: 0 3.2mm 3.2mm 0;
   background: linear-gradient(90deg, #e54f00, var(--theme-accent, #fe6004) 54%, #c93d00);
@@ -1035,7 +1049,7 @@ body::selection {
   margin-right: 1.4mm;
   padding: 0.32mm 1.1mm 0.32mm 0.65mm;
   color: #fff;
-  font-size: 6.5px;
+  font-size: 6.3px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -1044,8 +1058,8 @@ body::selection {
 .format-two-footer::before {
   position: absolute;
   top: -0.9mm;
-  left: 34%;
-  width: 14mm;
+  right: -11.4mm;
+  width: 10.4mm;
   height: 1.9mm;
   border-top: 0.28mm solid rgba(255, 236, 217, 0.6);
   border-radius: 50%;
@@ -1058,6 +1072,32 @@ body::selection {
   height: 2.25mm;
   flex: 0 0 auto;
   color: #fff;
+}
+
+.format-two-footer-serial {
+  position: absolute;
+  top: 50%;
+  right: -7mm;
+  display: inline-flex;
+  width: 6.4mm;
+  height: 3.15mm;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35mm;
+  border: 0.2mm solid #e2e9f2;
+  border-radius: 1.2mm;
+  background: #fff;
+  color: var(--theme-header, #001e73);
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.format-two-footer-serial-icon {
+  width: 1.9mm;
+  height: 1.9mm;
+  color: var(--theme-accent, #fe6004);
 }
 
 .format-two-footer-ip {
