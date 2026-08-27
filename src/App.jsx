@@ -15,6 +15,7 @@ import {
   ChevronRight,
   FileSpreadsheet,
   Image,
+  Lock,
   Palette,
   Phone,
   Printer,
@@ -35,8 +36,22 @@ const defaultCompanyName = "شرکت خدمات انترنتی اجمل روشا
 const defaultLogoSrc = "/logo.png";
 const defaultSlogan = "Ajmal Roshan Fastest Forever";
 
+const padValueWithLeadingZeros = (value, targetLength) => {
+  const valueText = String(value ?? "").trim();
+  const desiredLength = Number(targetLength);
+  const missingCharacters = desiredLength - Array.from(valueText).length;
+
+  if (!valueText || !desiredLength || missingCharacters <= 0) {
+    return value;
+  }
+
+  return `${"0".repeat(missingCharacters)}${valueText}`;
+};
+
 const initialFormState = {
   packageName: "",
+  usernameLength: "",
+  passwordLength: "",
   price: "",
   ipAddress: "",
   agencyName: "",
@@ -316,6 +331,8 @@ function App() {
     () =>
       shouldRenderCards ? rows.map((item, index) => ({
         ...item,
+        username: padValueWithLeadingZeros(item.username, deferredCardMeta.usernameLength),
+        password: padValueWithLeadingZeros(item.password, deferredCardMeta.passwordLength),
         package: deferredCardMeta.packageName.trim() || item.package || "بدون بسته",
         price: deferredCardMeta.price.trim(),
         ipAddress: deferredCardMeta.ipAddress.trim(),
@@ -333,6 +350,8 @@ function App() {
       rows,
       shouldRenderCards,
       deferredCardMeta.packageName,
+      deferredCardMeta.usernameLength,
+      deferredCardMeta.passwordLength,
       deferredCardMeta.price,
       deferredCardMeta.ipAddress,
       deferredCardMeta.agencyName,
@@ -705,6 +724,50 @@ function App() {
                         className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
                       />
                     </label>
+
+                    <div className="flex flex-col gap-2 rounded-xl border border-white/15 bg-white/5 p-3 sm:col-span-2 lg:col-span-3">
+                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
+                        <Lock className="h-4 w-4 text-orange-300" />
+                        تکمیل خودکار با صفر از سمت چپ
+                      </span>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-medium text-white/65" dir="rtl">
+                            طول نهایی یوزرنیم
+                          </span>
+                          <select
+                            name="usernameLength"
+                            value={cardMeta.usernameLength}
+                            onChange={handleMetaChange}
+                            dir="rtl"
+                            className="w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-sm text-white outline-none transition focus:border-orange-400"
+                          >
+                            <option value="">بدون تغییر</option>
+                            <option value="5">۵ کاراکتر</option>
+                            <option value="6">۶ کاراکتر</option>
+                            <option value="7">۷ کاراکتر</option>
+                          </select>
+                        </label>
+
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-medium text-white/65" dir="rtl">
+                            طول نهایی رمز
+                          </span>
+                          <select
+                            name="passwordLength"
+                            value={cardMeta.passwordLength}
+                            onChange={handleMetaChange}
+                            dir="rtl"
+                            className="w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-sm text-white outline-none transition focus:border-orange-400"
+                          >
+                            <option value="">بدون تغییر</option>
+                            <option value="5">۵ کاراکتر</option>
+                            <option value="6">۶ کاراکتر</option>
+                            <option value="7">۷ کاراکتر</option>
+                          </select>
+                        </label>
+                      </div>
+                    </div>
 
                     <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "sm:col-span-2 lg:col-span-3" : "hidden"}`}>
                       <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
