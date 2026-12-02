@@ -25,6 +25,18 @@ import { Separator } from "@/components/ui/separator";
 
 const inputClassName = "h-10 rounded-md border-white/10 bg-slate-950/45 px-3 text-sm text-slate-100 shadow-none placeholder:text-slate-500 focus-visible:border-sky-400/60 focus-visible:ring-1 focus-visible:ring-sky-400/20";
 const selectClassName = "h-10 w-full rounded-md border-white/10 bg-slate-950/45 px-3 text-sm text-slate-100 shadow-none focus-visible:border-sky-400/60 focus-visible:ring-1 focus-visible:ring-sky-400/20";
+const packageColors = [
+  ["زرد", "#FFFF00"], ["سبز", "#008000"], ["آبی", "#0000FF"], ["سرخ", "#FF0000"],
+  ["سیاه", "#000000"], ["صورتی", "#FFC0CB"], ["بنفش", "#800080"], ["نارنجی", "#FFA500"],
+  ["فیروزه‌ای", "#40E0D0"], ["تصواری", "#A52A2A"], ["خاکستری", "#808080"], ["سفید", "#FFFFFF"],
+  ["زیتونی", "#808000"], ["نیلی", "#4B0082"], ["نقره‌ای", "#C0C0C0"], ["طلایی", "#FFD700"],
+  ["گلبهی", "#FA8072"], ["یاسی", "#E6E6FA"], ["شرابی", "#800020"], ["مرجانی", "#FF7F50"],
+  ["خردلی", "#FFDB58"], ["زمردی", "#50C878"], ["سبز نعناعی", "#98FF98"], ["آبی آسمانی", "#87CEEB"],
+  ["سبز جنگلی", "#228B22"], ["هلویی", "#FFE5B4"], ["کرم", "#FFFDD0"], ["کهربایی", "#FFBF00"],
+  ["سبز دریایی", "#2E8B57"], ["بنفش روشن", "#EE82EE"], ["صورتی پررنگ", "#FF1493"], ["آبی سرمه‌ای", "#000080"],
+  ["آلویی", "#8E4585"], ["آبی سلطنتی", "#4169E1"], ["عاجی", "#FFFFF0"], ["برنزی", "#CD7F32"],
+  ["آبی نیمه‌شب", "#191970"], ["سبز لیمویی", "#00FF00"], ["خاکی", "#F0E68C"], ["قرمز یاقوتی", "#E0115F"],
+];
 
 function Field({ icon: Icon, label, htmlFor, children, className = "" }) {
   return (
@@ -121,19 +133,30 @@ export default function SettingsPanel({
                     placeholder="e.g. 200 AFN"
                     className={inputClassName}
                   />
-                  <div className="flex shrink-0 items-center gap-1.5" aria-label="Package color">
-                    {["#38bdf8", "#ef4444", "#a78bfa", "#fde047", "#b87333"].map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => onSelectChange("packageColor", color)}
-                        aria-label={`Select color ${color}`}
-                        aria-pressed={cardMeta.packageColor === color}
-                        className={`size-5 rounded-full border transition ${cardMeta.packageColor === color ? "scale-110 border-white ring-2 ring-white/25" : "border-white/20 hover:scale-110"}`}
-                        style={{ backgroundColor: color }}
-                      />
-                    ))}
-                  </div>
+                  <details className="relative shrink-0">
+                    <summary
+                      aria-label="Choose package color"
+                      title="Choose package color"
+                      className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-white/10 bg-slate-950/45 px-2.5 text-xs text-slate-200 hover:bg-white/10"
+                    >
+                      <span className="size-4 rounded-full border border-white/30" style={{ backgroundColor: cardMeta.packageColor }} />
+                      <span>Color</span>
+                    </summary>
+                    <div className="absolute right-0 top-full z-50 mt-2 grid w-56 grid-cols-8 gap-1.5 rounded-xl border border-white/10 bg-slate-900 p-2 shadow-xl">
+                      {packageColors.map(([name, color]) => (
+                        <button
+                          key={color}
+                          type="button"
+                          title={`${name} ${color}`}
+                          aria-label={`${name} ${color}`}
+                          aria-pressed={cardMeta.packageColor.toUpperCase() === color}
+                          onClick={() => onSelectChange("packageColor", color)}
+                          className={`size-5 rounded-full border transition hover:scale-110 ${cardMeta.packageColor.toUpperCase() === color ? "scale-110 border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
+                          style={{ backgroundColor: color }}
+                        />
+                      ))}
+                    </div>
+                  </details>
                 </div>
               </Field>
             )}
