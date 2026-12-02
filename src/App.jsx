@@ -55,7 +55,7 @@ const initialFormState = {
   usernameLength: "",
   passwordLength: "",
   price: "",
-  packageColor: "#38bdf8",
+  packageColor: "#000000",
   ipAddress: "",
   agencyName: "",
   phoneNumber: "",

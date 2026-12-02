@@ -21,21 +21,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useState } from "react";
 import { Separator } from "@/components/ui/separator";
 
 const inputClassName = "h-10 rounded-md border-white/10 bg-slate-950/45 px-3 text-sm text-slate-100 shadow-none placeholder:text-slate-500 focus-visible:border-sky-400/60 focus-visible:ring-1 focus-visible:ring-sky-400/20";
 const selectClassName = "h-10 w-full rounded-md border-white/10 bg-slate-950/45 px-3 text-sm text-slate-100 shadow-none focus-visible:border-sky-400/60 focus-visible:ring-1 focus-visible:ring-sky-400/20";
 const packageColors = [
-  ["زرد", "#FFFF00"], ["سبز", "#008000"], ["آبی", "#0000FF"], ["سرخ", "#FF0000"],
-  ["سیاه", "#000000"], ["صورتی", "#FFC0CB"], ["بنفش", "#800080"], ["نارنجی", "#FFA500"],
-  ["فیروزه‌ای", "#40E0D0"], ["تصواری", "#A52A2A"], ["خاکستری", "#808080"], ["سفید", "#FFFFFF"],
-  ["زیتونی", "#808000"], ["نیلی", "#4B0082"], ["نقره‌ای", "#C0C0C0"], ["طلایی", "#FFD700"],
-  ["گلبهی", "#FA8072"], ["یاسی", "#E6E6FA"], ["شرابی", "#800020"], ["مرجانی", "#FF7F50"],
-  ["خردلی", "#FFDB58"], ["زمردی", "#50C878"], ["سبز نعناعی", "#98FF98"], ["آبی آسمانی", "#87CEEB"],
-  ["سبز جنگلی", "#228B22"], ["هلویی", "#FFE5B4"], ["کرم", "#FFFDD0"], ["کهربایی", "#FFBF00"],
-  ["سبز دریایی", "#2E8B57"], ["بنفش روشن", "#EE82EE"], ["صورتی پررنگ", "#FF1493"], ["آبی سرمه‌ای", "#000080"],
-  ["آلویی", "#8E4585"], ["آبی سلطنتی", "#4169E1"], ["عاجی", "#FFFFF0"], ["برنزی", "#CD7F32"],
-  ["آبی نیمه‌شب", "#191970"], ["سبز لیمویی", "#00FF00"], ["خاکی", "#F0E68C"], ["قرمز یاقوتی", "#E0115F"],
+  ["Yellow", "#FFFF00"], ["Green", "#008000"], ["Blue", "#0000FF"], ["Red", "#FF0000"],
+  ["Black", "#000000"], ["Pink", "#FFC0CB"], ["Purple", "#800080"], ["Orange", "#FFA500"],
+  ["Turquoise", "#40E0D0"], ["Brown", "#A52A2A"], ["Gray", "#808080"], ["White", "#FFFFFF"],
+  ["Olive", "#808000"], ["Indigo", "#4B0082"], ["Silver", "#C0C0C0"], ["Gold", "#FFD700"],
+  ["Salmon", "#FA8072"], ["Lavender", "#E6E6FA"], ["Burgundy", "#800020"], ["Coral", "#FF7F50"],
+  ["Mustard", "#FFDB58"], ["Emerald", "#50C878"], ["Mint", "#98FF98"], ["Sky Blue", "#87CEEB"],
+  ["Forest Green", "#228B22"], ["Peach", "#FFE5B4"], ["Cream", "#FFFDD0"], ["Amber", "#FFBF00"],
+  ["Sea Green", "#2E8B57"], ["Violet", "#EE82EE"], ["Hot Pink", "#FF1493"], ["Navy", "#000080"],
+  ["Plum", "#8E4585"], ["Royal Blue", "#4169E1"], ["Ivory", "#FFFFF0"], ["Bronze", "#CD7F32"],
+  ["Midnight Blue", "#191970"], ["Lime", "#00FF00"], ["Khaki", "#F0E68C"], ["Ruby", "#E0115F"],
 ];
 
 function Field({ icon: Icon, label, htmlFor, children, className = "" }) {
@@ -79,6 +80,7 @@ export default function SettingsPanel({
   defaultSlogan,
 }) {
   const isCompact = cardMeta.cardFormat === "format2";
+  const [isPackageColorOpen, setIsPackageColorOpen] = useState(false);
 
   return (
     <Card className="settings-card gap-0 rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
@@ -133,8 +135,12 @@ export default function SettingsPanel({
                     placeholder="e.g. 200 AFN"
                     className={inputClassName}
                   />
-                  <details className="relative shrink-0">
+                  <details className="relative shrink-0" open={isPackageColorOpen} onToggle={(event) => setIsPackageColorOpen(event.currentTarget.open)}>
                     <summary
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setIsPackageColorOpen((open) => !open);
+                      }}
                       aria-label="Choose package color"
                       title="Choose package color"
                       className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-white/10 bg-slate-950/45 px-2.5 text-xs text-slate-200 hover:bg-white/10"
@@ -150,7 +156,10 @@ export default function SettingsPanel({
                           title={`${name} ${color}`}
                           aria-label={`${name} ${color}`}
                           aria-pressed={cardMeta.packageColor.toUpperCase() === color}
-                          onClick={() => onSelectChange("packageColor", color)}
+                          onClick={() => {
+                            onSelectChange("packageColor", color);
+                            setIsPackageColorOpen(false);
+                          }}
                           className={`size-5 rounded-full border transition hover:scale-110 ${cardMeta.packageColor.toUpperCase() === color ? "scale-110 border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
                           style={{ backgroundColor: color }}
                         />
