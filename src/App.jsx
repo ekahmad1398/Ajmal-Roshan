@@ -407,7 +407,7 @@ function App() {
   return (
     <div dir="ltr" className="app-shell dark flex min-h-screen flex-col font-sans text-slate-100" style={pageStyle}>
       <header className="screen-only sticky top-0 z-30 border-b border-sky-300/20 bg-slate-950/80 shadow-sm shadow-black/20 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 md:h-16 md:flex-row md:items-center md:justify-between md:gap-4 md:py-0">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 md:h-16 md:flex-row md:items-center md:justify-between md:gap-4 md:py-0">
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[linear-gradient(135deg,var(--theme-header),var(--theme-accent))]">
@@ -706,7 +706,7 @@ function App() {
       </main>
 
       <footer className="screen-only relative mt-auto border-t border-white/10 bg-slate-950/30">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-center text-[13px] text-slate-400 sm:flex-row sm:px-6 sm:text-left">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center text-[13px] text-slate-400 sm:flex-row sm:px-6 sm:text-left">
           <p dir="ltr">&copy; 2026 All rights reserved.</p>
 
           <div className="inline-flex items-center gap-2" dir="ltr">
