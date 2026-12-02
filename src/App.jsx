@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { FaHeart } from "react-icons/fa";
+import { Analytics } from "@vercel/analytics/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -37,6 +38,18 @@ const defaultCompanyName = "Ajmal Roshan Internet Services";
 const defaultCardCompanyName = "شرکت خدمات انترنتی اجمل روشان";
 const defaultLogoSrc = "/logo.png";
 const defaultSlogan = "Ajmal Roshan Fastest Forever";
+const backgroundPalette = [
+  ["زرد", "#FFFF00"], ["سبز", "#008000"], ["آبی", "#0000FF"], ["سرخ", "#FF0000"],
+  ["سیاه", "#000000"], ["صورتی", "#FFC0CB"], ["بنفش", "#800080"], ["نارنجی", "#FFA500"],
+  ["فیروزه‌ای", "#40E0D0"], ["تصواری", "#A52A2A"], ["خاکستری", "#808080"], ["سفید", "#FFFFFF"],
+  ["زیتونی", "#808000"], ["نیلی", "#4B0082"], ["نقره‌ای", "#C0C0C0"], ["طلایی", "#FFD700"],
+  ["گلبهی", "#FA8072"], ["یاسی", "#E6E6FA"], ["شرابی", "#800020"], ["مرجانی", "#FF7F50"],
+  ["خردلی", "#FFDB58"], ["زمردی", "#50C878"], ["سبز نعناعی", "#98FF98"], ["آبی آسمانی", "#87CEEB"],
+  ["سبز جنگلی", "#228B22"], ["هلویی", "#FFE5B4"], ["کرم", "#FFFDD0"], ["کهربایی", "#FFBF00"],
+  ["سبز دریایی", "#2E8B57"], ["بنفش روشن", "#EE82EE"], ["صورتی پررنگ", "#FF1493"], ["آبی سرمه‌ای", "#000080"],
+  ["آلویی", "#8E4585"], ["آبی سلطنتی", "#4169E1"], ["عاجی", "#FFFFF0"], ["برنزی", "#CD7F32"],
+  ["آبی نیمه‌شب", "#191970"], ["سبز لیمویی", "#00FF00"], ["خاکی", "#F0E68C"], ["قرمز یاقوتی", "#E0115F"],
+];
 
 const padValueWithLeadingZeros = (value, targetLength) => {
   const valueText = String(value ?? "").trim();
@@ -430,7 +443,7 @@ function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-            <label className="flex h-10 items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-slate-300">
+            <div className="relative flex h-10 items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-slate-300">
               <Palette className="h-[18px] w-[18px] text-sky-300" />
               <span dir="ltr" className="text-xs font-medium">
                 Background color
@@ -438,11 +451,32 @@ function App() {
               <input
                 name="backgroundColor"
                 type="color"
+                aria-label="Background color"
                 value={cardMeta.backgroundColor}
                 onChange={handleMetaChange}
                 className="h-8 w-9 cursor-pointer rounded border border-white/10 bg-transparent"
               />
-            </label>
+              <details className="relative">
+                <summary className="cursor-pointer list-none rounded-md border border-white/10 px-2 py-1 text-xs text-slate-200 hover:bg-white/10">
+                  Palette
+                </summary>
+                <div className="absolute right-0 top-full z-50 mt-2 grid w-64 grid-cols-4 gap-1.5 rounded-xl border border-white/10 bg-slate-900 p-2 shadow-xl">
+                  {backgroundPalette.map(([name, color]) => (
+                    <button
+                      key={color}
+                      type="button"
+                      title={`${name} ${color}`}
+                      aria-label={`${name} ${color}`}
+                      onClick={() => setCardMeta((current) => ({ ...current, backgroundColor: color }))}
+                      className={`flex h-9 items-center justify-center rounded-md border text-[10px] font-mono ${cardMeta.backgroundColor.toUpperCase() === color ? "border-white ring-2 ring-sky-300/50" : "border-white/15"}`}
+                      style={{ backgroundColor: color, color: ["#FFFFFF", "#FFFFF0", "#FFFDD0", "#FFE5B4", "#E6E6FA", "#FFC0CB"].includes(color) ? "#111827" : "#fff" }}
+                    >
+                      {color}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            </div>
 
             {rows.length > 0 && (
               <div
@@ -743,6 +777,7 @@ function App() {
           </div>
         </div>
       )}
+      <Analytics />
     </div>
   );
 }
