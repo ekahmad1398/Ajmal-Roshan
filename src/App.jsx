@@ -407,32 +407,32 @@ function App() {
   return (
     <div dir="ltr" className="app-shell dark flex min-h-screen flex-col font-sans text-slate-100" style={pageStyle}>
       <header className="screen-only sticky top-0 z-30 border-b border-sky-300/20 bg-slate-950/80 shadow-sm shadow-black/20 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:px-5 md:h-14 md:flex-row md:items-center md:justify-between md:gap-3 md:py-0">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 md:h-16 md:flex-row md:items-center md:justify-between md:gap-4 md:py-0">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[linear-gradient(135deg,var(--theme-header),var(--theme-accent))]">
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[linear-gradient(135deg,var(--theme-header),var(--theme-accent))]">
                 <img
                   src={cardMeta.logoSrc || defaultLogoSrc}
                   alt={companyDisplayName}
-                  className="h-7 w-7 object-contain brightness-0 invert"
+                  className="h-9 w-9 object-contain brightness-0 invert"
                 />
               </div>
             </div>
 
             <div dir="ltr">
-              <h1 className="text-base font-semibold tracking-tight text-white">
+              <h1 className="text-lg font-semibold tracking-tight text-white">
                 {companyDisplayName}
               </h1>
-              <p className="text-[10px] tracking-[0.22em] text-sky-100/70">
+              <p className="text-xs tracking-[0.2em] text-sky-100/70">
                 AJMAL ROSHAN FASTEST FOREVER
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-            <label className="flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-slate-300">
-              <Palette className="h-3.5 w-3.5 text-sky-300" />
-              <span dir="ltr" className="text-[11px] font-medium">
+            <label className="flex h-10 items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-slate-300">
+              <Palette className="h-[18px] w-[18px] text-sky-300" />
+              <span dir="ltr" className="text-xs font-medium">
                 Background color
               </span>
               <input
@@ -440,16 +440,16 @@ function App() {
                 type="color"
                 value={cardMeta.backgroundColor}
                 onChange={handleMetaChange}
-                className="h-6 w-7 cursor-pointer rounded border border-white/10 bg-transparent"
+                className="h-8 w-9 cursor-pointer rounded border border-white/10 bg-transparent"
               />
             </label>
 
             {rows.length > 0 && (
               <div
                 dir="ltr"
-                className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5"
+                className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5"
               >
-                <span className="text-[13px] font-medium text-white/90">
+                <span className="text-sm font-medium text-white/90">
                   <span className="ml-1 font-bold text-sky-300" dir="ltr">
                     {rows.length}
                   </span>
@@ -461,46 +461,46 @@ function App() {
         </div>
       </header>
 
-      <main className="relative mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <div className="screen-only mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" dir="ltr">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-white">Card workspace</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-white">Card workspace</h2>
           </div>
           {fileName && <span className="text-xs text-slate-500">Step 2 of 3 · Configure cards</span>}
         </div>
         {rows.length > 0 && (
           <section className="screen-only mb-5 grid gap-2.5 sm:grid-cols-3" aria-label="Import summary">
             <Card className="rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
-              <CardContent className="flex items-center gap-2.5 px-3 py-2.5">
-                <span className="grid size-8 place-items-center rounded-lg bg-sky-400/10 text-sky-300">
-                  <Rows2 className="size-4" />
+              <CardContent className="flex items-center gap-3 px-4 py-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-sky-400/10 text-sky-300">
+                  <Rows2 className="size-[18px]" />
                 </span>
                 <div>
-                  <p className="text-[11px] text-slate-400">Cards to create</p>
-                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-white">{rows.length}</p>
+                  <p className="text-xs text-slate-400">Cards to create</p>
+                  <p className="mt-0.5 text-base font-semibold tabular-nums text-white">{rows.length}</p>
                 </div>
               </CardContent>
             </Card>
             <Card className="rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
-              <CardContent className="flex items-center gap-2.5 px-3 py-2.5">
-                <span className="grid size-8 place-items-center rounded-lg bg-emerald-400/10 text-emerald-300">
-                  <FileSpreadsheet className="size-4" />
+              <CardContent className="flex items-center gap-3 px-4 py-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-emerald-400/10 text-emerald-300">
+                  <FileSpreadsheet className="size-[18px]" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-slate-400">Source format</p>
-                  <p className="mt-0.5 truncate text-[13px] font-semibold text-white" title={fileName}>{fileExtension}</p>
+                  <p className="text-xs text-slate-400">Source format</p>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-white" title={fileName}>{fileExtension}</p>
                 </div>
               </CardContent>
             </Card>
             <Card className="rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
-              <CardContent className="flex items-center gap-2.5 px-3 py-2.5">
-                <span className="grid size-8 place-items-center rounded-lg bg-violet-400/10 text-violet-300">
-                  <Printer className="size-4" />
+              <CardContent className="flex items-center gap-3 px-4 py-3">
+                <span className="grid size-9 place-items-center rounded-lg bg-violet-400/10 text-violet-300">
+                  <Printer className="size-[18px]" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-slate-400">Selected layout</p>
+                  <p className="text-xs text-slate-400">Selected layout</p>
                   <Select value={cardMeta.cardFormat} onValueChange={chooseCardFormat}>
-                    <SelectTrigger aria-label="Selected card layout" className="mt-0.5 h-7 w-full border-white/10 bg-white/[0.04] px-2 text-[11px] text-white shadow-none focus:ring-1 focus:ring-sky-400/30">
+                    <SelectTrigger aria-label="Selected card layout" className="mt-0.5 h-8 w-full border-white/10 bg-white/[0.04] px-2 text-xs text-white shadow-none focus:ring-1 focus:ring-sky-400/30">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="border-white/10 bg-slate-900 text-slate-100">
@@ -544,11 +544,11 @@ function App() {
                     <UploadCloud className="size-4" />
                   </span>
                   <div dir="ltr" className="min-w-0 flex-1">
-                    <h3 className="text-xs font-semibold text-white sm:text-sm">
+                    <h3 className="text-sm font-semibold text-white sm:text-base">
                       {isDragActive ? "Drop your file here" : "Upload an Excel or CSV file"}
                     </h3>
-                    <p className="mt-1 text-[10px] leading-4 text-slate-400 sm:text-[11px]">Drag and drop a file here, or browse your device.</p>
-                    <p className="mt-0.5 text-[9px] text-slate-500" dir="ltr">XLSX · XLS · CSV</p>
+                    <p className="mt-1 text-xs leading-4 text-slate-400">Drag and drop a file here, or browse your device.</p>
+                    <p className="mt-0.5 text-[10px] text-slate-500" dir="ltr">XLSX · XLS · CSV</p>
                   </div>
                   <Button
                     type="button"
@@ -556,7 +556,7 @@ function App() {
                       event.stopPropagation();
                       fileInputRef.current?.click();
                     }}
-                    className="h-7 shrink-0 rounded-md bg-sky-500 px-2.5 text-[10px] font-semibold text-white shadow-none hover:bg-sky-400"
+                    className="h-8 shrink-0 rounded-md bg-sky-500 px-3 text-[11px] font-semibold text-white shadow-none hover:bg-sky-400"
                   >
                     <ArrowUp className="size-4" />
                     Choose file
@@ -706,21 +706,21 @@ function App() {
       </main>
 
       <footer className="screen-only relative mt-auto border-t border-white/10 bg-slate-950/30">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-3 text-center text-[11px] text-slate-400 sm:flex-row sm:px-6 sm:text-left">
-          <p dir="ltr">
-            © 2026 Prepared by Ahmad Seyar Rasoli
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-center text-[13px] text-slate-400 sm:flex-row sm:px-6 sm:text-left">
+          <p dir="ltr">&copy; 2026 All rights reserved.</p>
 
-          <a
-            href="https://portfolio-phi-olive-94.vercel.app/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-slate-400 transition-colors hover:text-slate-200"
-            aria-label="Ahmad Shah Gouhari portfolio"
-          >
-            <span>Developed by Ahmad Shah Gouhari</span>
-            <FaHeart className="size-3 text-rose-400" aria-hidden="true" />
-          </a>
+          <div className="inline-flex items-center gap-2" dir="ltr">
+            <span>Developed by</span>
+            <a
+              href="https://portfolio-phi-olive-94.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="footer-credit-link"
+              aria-label="Portfolio"
+            >
+              <FaHeart className="footer-heart-icon" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </footer>
 
