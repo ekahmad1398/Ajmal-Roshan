@@ -53,6 +53,7 @@ const initialFormState = {
   usernameLength: "",
   passwordLength: "",
   price: "",
+  packageColor: "#38bdf8",
   ipAddress: "",
   agencyName: "",
   phoneNumber: "",
@@ -335,6 +336,7 @@ function App() {
         password: padValueWithLeadingZeros(item.password, deferredCardMeta.passwordLength),
         package: deferredCardMeta.packageName.trim() || item.package || "بدون بسته",
         price: deferredCardMeta.price.trim(),
+        packageColor: deferredCardMeta.packageColor,
         ipAddress: deferredCardMeta.ipAddress.trim(),
         agencyName: deferredCardMeta.agencyName.trim() || "نمایندگی ثبت نشده",
         phoneNumber: deferredCardMeta.phoneNumber.trim() || "شماره تماس ثبت نشده",
@@ -353,6 +355,7 @@ function App() {
       deferredCardMeta.usernameLength,
       deferredCardMeta.passwordLength,
       deferredCardMeta.price,
+      deferredCardMeta.packageColor,
       deferredCardMeta.ipAddress,
       deferredCardMeta.agencyName,
       deferredCardMeta.phoneNumber,
@@ -603,6 +606,19 @@ function App() {
                         placeholder="مثال: 200 AFN"
                         className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
                       />
+                      <div className="flex items-center gap-2" dir="rtl" aria-label="رنگ قیمت و بسته">
+                        {["#38bdf8", "#ef4444", "#a78bfa", "#fde047", "#b87333"].map((color) => (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => setCardMeta((current) => ({ ...current, packageColor: color }))}
+                            aria-label={`انتخاب رنگ ${color}`}
+                            aria-pressed={cardMeta.packageColor === color}
+                            className={`h-7 w-7 rounded-full border-2 transition ${cardMeta.packageColor === color ? "scale-110 border-white ring-2 ring-white/40" : "border-white/30 hover:scale-105"}`}
+                            style={{ backgroundColor: color }}
+                          />
+                        ))}
+                      </div>
                     </label>
 
                     <label className="flex flex-col gap-2">

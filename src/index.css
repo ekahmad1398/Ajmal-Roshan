@@ -960,6 +960,15 @@ body::selection {
   border-left: 0.22mm solid #bdc7d6;
 }
 
+.format-two-cell--package .format-two-icon,
+.format-two-cell--package .format-two-detail {
+  color: var(--package-color, var(--theme-accent, #fe6004));
+}
+
+.format-two-cell--package .format-two-value {
+  color: var(--package-color, #38bdf8);
+}
+
 /* Do not truncate long values in the first row; its grid row grows instead. */
 .format-two-row--top .format-two-text,
 .format-two-row--top .format-two-value,

@@ -204,8 +204,8 @@ const FormatOneCard = ({ item }) => {
   );
 };
 
-const FormatTwoCell = ({ icon: Icon, value, valueDir = "rtl", detail = "", className = "" }) => (
-  <div className={`format-two-cell ${className}`.trim()}>
+const FormatTwoCell = ({ icon: Icon, value, valueDir = "rtl", detail = "", className = "", accentColor }) => (
+  <div className={`format-two-cell ${className}`.trim()} style={accentColor ? { "--package-color": accentColor } : undefined}>
     {createElement(Icon, { className: "format-two-icon", "aria-hidden": true })}
     <span className="format-two-text">
       <span dir={valueDir} className="format-two-value">
@@ -232,7 +232,7 @@ const FormatTwoCard = ({ item }) => {
           <div className="format-two-row format-two-row--top">
             <FormatTwoCell icon={User} value={item.username} valueDir="ltr" />
             <FormatTwoCell icon={Lock} value={item.password} valueDir="ltr" />
-            <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} />
+            <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} className="format-two-cell--package" accentColor={item.packageColor} />
           </div>
           <div className="format-two-row format-two-row--bottom">
             <FormatTwoCell icon={House} value={item.agencyName} className="format-two-cell--agency" />
