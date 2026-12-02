@@ -14,25 +14,27 @@ import {
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
-  Image,
-  Lock,
   Palette,
-  Phone,
   Printer,
-  Router,
   Rows2,
-  Moon,
-  Sun,
   UploadCloud,
-  UserSquare2,
-  WalletCards,
   X,
 } from "lucide-react";
 import { FaHeart } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import CardList, { CARDS_PER_PAGE, COMPACT_CARDS_PER_PAGE } from "./components/CardList";
-import { parseExcel } from "./utils/parseExcel";
+import SettingsPanel from "./components/SettingsPanel";
 
-const defaultCompanyName = "شرکت خدمات انترنتی اجمل روشان";
+const defaultCompanyName = "Ajmal Roshan Internet Services";
+const defaultCardCompanyName = "شرکت خدمات انترنتی اجمل روشان";
 const defaultLogoSrc = "/logo.png";
 const defaultSlogan = "Ajmal Roshan Fastest Forever";
 
@@ -57,7 +59,7 @@ const initialFormState = {
   ipAddress: "",
   agencyName: "",
   phoneNumber: "",
-  companyName: defaultCompanyName,
+  companyName: defaultCardCompanyName,
   logoSrc: defaultLogoSrc,
   logoName: "logo.png",
   leftLogoSrc: defaultLogoSrc,
@@ -79,7 +81,6 @@ function App() {
   const [isPrintReady, setIsPrintReady] = useState(false);
   const [isFormatChoiceVisible, setIsFormatChoiceVisible] = useState(false);
   const [uploadError, setUploadError] = useState("");
-  const [themeMode, setThemeMode] = useState("dark");
   const fileInputRef = useRef(null);
   const logoInputRef = useRef(null);
   const leftLogoInputRef = useRef(null);
@@ -89,7 +90,7 @@ function App() {
   const [isPreparingPrint, startPrintTransition] = useTransition();
   const deferredCardMeta = useDeferredValue(cardMeta);
 
-  const handleFile = (file) => {
+  const handleFile = async (file) => {
     if (!file) {
       return;
     }
@@ -99,6 +100,7 @@ function App() {
     setIsFormatChoiceVisible(true);
 
     try {
+      const { parseExcel } = await import("./utils/parseExcel");
       parseExcel(file, (result) => {
         startTransition(() => {
           setRows(result);
@@ -107,23 +109,23 @@ function App() {
           setIsPrintReady(false);
           setUploadError(
             result.length === 0
-              ? "هیچ یوزرنیم و رمز معتبری در فایل پیدا نشد. ستون‌های Username و Password را بررسی کنید."
+              ? "No valid usernames or passwords were found. Check the Username and Password columns."
               : "",
           );
         });
       }, () => {
         setRows([]);
-        setUploadError("فایل خوانده نشد. لطفاً یک فایل Excel یا CSV معتبر انتخاب کنید.");
+        setUploadError("The file could not be read. Choose a valid Excel or CSV file.");
       });
     } catch {
       setRows([]);
-      setUploadError("فایل خوانده نشد. لطفاً یک فایل Excel یا CSV معتبر انتخاب کنید.");
+      setUploadError("The file could not be read. Choose a valid Excel or CSV file.");
     }
   };
 
   const handleMetaChange = (event) => {
     const { checked, name, type, value } = event.target;
-    const nextValue = type === "checkbox" ? checked : value;
+    const nextValue = type === "checkbox" ? checked : type === "text" ? value.toUpperCase() : value;
 
     setCardMeta((current) => {
       if (name === "cardFormat" && nextValue === "format2") {
@@ -340,7 +342,7 @@ function App() {
         ipAddress: deferredCardMeta.ipAddress.trim(),
         agencyName: deferredCardMeta.agencyName.trim() || "نمایندگی ثبت نشده",
         phoneNumber: deferredCardMeta.phoneNumber.trim() || "شماره تماس ثبت نشده",
-        companyName: deferredCardMeta.companyName.trim() || defaultCompanyName,
+        companyName: deferredCardMeta.companyName.trim() || defaultCardCompanyName,
         logoSrc: deferredCardMeta.logoSrc || defaultLogoSrc,
         leftLogoSrc: deferredCardMeta.leftLogoSrc || defaultLogoSrc,
         showLeftLogo: deferredCardMeta.showLeftLogo,
@@ -397,74 +399,61 @@ function App() {
     }),
     [deferredCardMeta.backgroundColor, deferredCardMeta.headerColor],
   );
+  const fileExtension = fileName.split(".").pop()?.toUpperCase() || "—";
+  const companyDisplayName = cardMeta.companyName === defaultCardCompanyName
+    ? defaultCompanyName
+    : cardMeta.companyName || defaultCompanyName;
 
   return (
-    <div className={`app-shell theme-${themeMode} min-h-screen font-[Calibri]`} style={pageStyle}>
-      <div className="screen-only animated-bg pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="animated-bg__gradient" />
-        <div className="animated-bg__blob animated-bg__blob--one" />
-        <div className="animated-bg__blob animated-bg__blob--two" />
-        <div className="animated-bg__blob animated-bg__blob--three" />
-        <div className="animated-bg__grid" />
-      </div>
-
-      <header className="screen-only relative border-b border-white/10 bg-slate-950/30 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+    <div dir="ltr" className="app-shell dark flex min-h-screen flex-col font-sans text-slate-100" style={pageStyle}>
+      <header className="screen-only sticky top-0 z-30 border-b border-sky-300/20 bg-slate-950/80 shadow-sm shadow-black/20 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:px-5 md:h-14 md:flex-row md:items-center md:justify-between md:gap-3 md:py-0">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div className="absolute inset-0 rounded-2xl bg-[linear-gradient(135deg,var(--theme-accent),var(--theme-header))] blur-lg opacity-45" />
-              <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-[linear-gradient(135deg,var(--theme-header),var(--theme-accent))] shadow-2xl">
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[linear-gradient(135deg,var(--theme-header),var(--theme-accent))]">
                 <img
                   src={cardMeta.logoSrc || defaultLogoSrc}
-                  alt={cardMeta.companyName || defaultCompanyName}
-                  className="h-8 w-8 object-contain brightness-0 invert"
+                  alt={companyDisplayName}
+                  className="h-7 w-7 object-contain brightness-0 invert"
                 />
               </div>
             </div>
 
-            <div dir="rtl">
-              <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
-                {cardMeta.companyName || defaultCompanyName}
+            <div dir="ltr">
+              <h1 className="text-base font-semibold tracking-tight text-white">
+                {companyDisplayName}
               </h1>
-              <p className="text-xs tracking-[0.35em] text-orange-100/70">
+              <p className="text-[10px] tracking-[0.22em] text-sky-100/70">
                 AJMAL ROSHAN FASTEST FOREVER
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-            <button
-              type="button"
-              onClick={() => setThemeMode((current) => current === "dark" ? "light" : "dark")}
-              className="theme-toggle flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-sm font-medium text-white backdrop-blur-xl"
-            >
-              {themeMode === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              <span dir="rtl">{themeMode === "dark" ? "حالت روشن" : "حالت تاریک"}</span>
-            </button>
-            <label className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-white backdrop-blur-xl">
-              <Palette className="h-4 w-4 text-orange-300" />
-              <span dir="rtl" className="text-sm font-medium">
-                رنگ بک‌گراند
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            <label className="flex h-8 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-slate-300">
+              <Palette className="h-3.5 w-3.5 text-sky-300" />
+              <span dir="ltr" className="text-[11px] font-medium">
+                Background color
               </span>
               <input
                 name="backgroundColor"
                 type="color"
                 value={cardMeta.backgroundColor}
                 onChange={handleMetaChange}
-                className="h-10 w-12 cursor-pointer rounded-lg border border-white/15 bg-transparent"
+                className="h-6 w-7 cursor-pointer rounded border border-white/10 bg-transparent"
               />
             </label>
 
             {rows.length > 0 && (
               <div
-                dir="rtl"
-                className="rounded-2xl border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-xl"
+                dir="ltr"
+                className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5"
               >
-                <span className="text-sm font-medium text-white/90">
-                  <span className="ml-1 font-bold text-orange-300" dir="ltr">
+                <span className="text-[13px] font-medium text-white/90">
+                  <span className="ml-1 font-bold text-sky-300" dir="ltr">
                     {rows.length}
                   </span>
-                  کارت آماده
+                  Cards ready
                 </span>
               </div>
             )}
@@ -472,468 +461,214 @@ function App() {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-        <div className="content-shell rounded-[28px] border border-white/15 bg-slate-950/25 p-4 backdrop-blur-2xl sm:p-6 lg:p-8">
-          <div className="screen-only mb-8">
+      <main className="relative mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="screen-only mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" dir="ltr">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight text-white">Card workspace</h2>
+          </div>
+          {fileName && <span className="text-xs text-slate-500">Step 2 of 3 · Configure cards</span>}
+        </div>
+        {rows.length > 0 && (
+          <section className="screen-only mb-5 grid gap-2.5 sm:grid-cols-3" aria-label="Import summary">
+            <Card className="rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
+              <CardContent className="flex items-center gap-2.5 px-3 py-2.5">
+                <span className="grid size-8 place-items-center rounded-lg bg-sky-400/10 text-sky-300">
+                  <Rows2 className="size-4" />
+                </span>
+                <div>
+                  <p className="text-[11px] text-slate-400">Cards to create</p>
+                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-white">{rows.length}</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
+              <CardContent className="flex items-center gap-2.5 px-3 py-2.5">
+                <span className="grid size-8 place-items-center rounded-lg bg-emerald-400/10 text-emerald-300">
+                  <FileSpreadsheet className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-slate-400">Source format</p>
+                  <p className="mt-0.5 truncate text-[13px] font-semibold text-white" title={fileName}>{fileExtension}</p>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
+              <CardContent className="flex items-center gap-2.5 px-3 py-2.5">
+                <span className="grid size-8 place-items-center rounded-lg bg-violet-400/10 text-violet-300">
+                  <Printer className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] text-slate-400">Selected layout</p>
+                  <Select value={cardMeta.cardFormat} onValueChange={chooseCardFormat}>
+                    <SelectTrigger aria-label="Selected card layout" className="mt-0.5 h-7 w-full border-white/10 bg-white/[0.04] px-2 text-[11px] text-white shadow-none focus:ring-1 focus:ring-sky-400/30">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="border-white/10 bg-slate-900 text-slate-100">
+                      <SelectItem value="format1" className="text-xs">Classic</SelectItem>
+                      <SelectItem value="format2" className="text-xs">Compact</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+        <div className="content-shell space-y-7">
+          <div className="screen-only">
             {!fileName ? (
-              <div className="group relative">
-                <div className="absolute -inset-1 rounded-[32px] bg-[linear-gradient(120deg,var(--theme-header),var(--theme-accent))] blur-xl opacity-35 transition duration-500 group-hover:opacity-55" />
-
-                <div
+            <Card className={`mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-dashed py-0 shadow-none ring-0 transition-colors ${isDragActive ? "border-sky-300 bg-sky-400/[0.06]" : "border-sky-200/15 bg-slate-950/35 hover:border-sky-200/30"}`}>
+                <CardContent
                   onClick={() => fileInputRef.current?.click()}
                   onDragEnter={handleDragEnter}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
-                  className={`relative cursor-pointer rounded-[28px] border p-8 text-center transition-all duration-300 sm:p-12 ${
-                    isDragActive
-                      ? "border-orange-300 bg-white/15 shadow-2xl shadow-orange-500/20"
-                      : "border-white/20 bg-white/5 hover:bg-white/10"
-                  }`}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 px-3 py-3 text-center outline-none focus-visible:ring-2 focus-visible:ring-sky-400 sm:min-h-28 sm:flex-row sm:gap-3 sm:px-4 sm:text-left"
                 >
                   <input
                     ref={fileInputRef}
                     type="file"
                     accept=".xlsx,.xls,.csv"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      handleFile(file);
-                    }}
+                    onChange={(event) => handleFile(event.target.files?.[0])}
                     className="hidden"
                   />
-
-                  <div
-                    className={`mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-dashed transition-all duration-300 ${
-                      isDragActive
-                        ? "scale-110 border-orange-300 bg-orange-400/20"
-                        : "border-orange-400/50 bg-[linear-gradient(135deg,rgba(6,36,96,0.3),rgba(249,115,22,0.2))] group-hover:scale-110 group-hover:border-orange-400"
-                    }`}
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-sky-300/15 bg-sky-400/10 text-sky-300">
+                    <UploadCloud className="size-4" />
+                  </span>
+                  <div dir="ltr" className="min-w-0 flex-1">
+                    <h3 className="text-xs font-semibold text-white sm:text-sm">
+                      {isDragActive ? "Drop your file here" : "Upload an Excel or CSV file"}
+                    </h3>
+                    <p className="mt-1 text-[10px] leading-4 text-slate-400 sm:text-[11px]">Drag and drop a file here, or browse your device.</p>
+                    <p className="mt-0.5 text-[9px] text-slate-500" dir="ltr">XLSX · XLS · CSV</p>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
+                    className="h-7 shrink-0 rounded-md bg-sky-500 px-2.5 text-[10px] font-semibold text-white shadow-none hover:bg-sky-400"
                   >
-                    <UploadCloud className="h-10 w-10 text-orange-200" />
-                  </div>
-
-                  <h3 dir="rtl" className="mb-6 text-xl font-bold text-white sm:text-2xl">
-                    {isDragActive ? (
-                      "فایل را همین‌جا رها کنید"
-                    ) : (
-                      <>
-                        فایل
-                        <span dir="ltr" className="mx-1 inline-block">
-                          Excel
-                        </span>
-                        یا
-                        <span dir="ltr" className="mx-1 inline-block">
-                          CSV
-                        </span>
-                        را انتخاب یا درگ کنید
-                      </>
-                    )}
-                  </h3>
-
-                  <div className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(120deg,var(--theme-header),var(--theme-accent))] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/20">
-                    <ArrowUp className="h-4 w-4" />
-                    انتخاب فایل
-                  </div>
-                </div>
-              </div>
+                    <ArrowUp className="size-4" />
+                    Choose file
+                  </Button>
+                </CardContent>
+              </Card>
             ) : (
               <div className="space-y-6">
-                <div className="group relative">
-                  <div className="absolute -inset-1 rounded-[28px] bg-[linear-gradient(120deg,var(--theme-header),var(--theme-accent))] blur-lg opacity-20" />
-
-                  <div className="relative rounded-[26px] border border-white/20 bg-white/10 p-4 backdrop-blur-xl sm:p-6">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-orange-400/30 bg-[linear-gradient(135deg,rgba(6,36,96,0.35),rgba(249,115,22,0.3))]">
-                          <FileSpreadsheet className="h-7 w-7 text-orange-300" />
-                        </div>
-
-                        <div dir="rtl">
-                          <p className="mb-1 break-all text-lg font-bold text-white">{fileName}</p>
-                          <p className="flex items-center gap-2 text-sm text-emerald-400">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span dir="ltr">{rows.length}</span>
-                            ریکورد با موفقیت بارگذاری شد
-                          </p>
-                          {uploadError && (
-                            <p className="mt-2 max-w-xl text-sm text-amber-300">{uploadError}</p>
-                          )}
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={clearFile}
-                        className="group/btn self-end rounded-2xl border border-transparent p-3 transition-all duration-200 hover:border-red-500/30 hover:bg-red-500/20 sm:self-auto"
-                      >
-                        <X className="h-5 w-5 text-slate-300 transition-colors group-hover/btn:text-red-400" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="settings-card rounded-[26px] border border-white/15 bg-slate-950/30 p-4 backdrop-blur-xl sm:p-5">
-                  <div dir="rtl" className="mb-4">
-                    <h2 className="text-lg font-bold text-white sm:text-xl">اطلاعات کارت</h2>
-                  </div>
-
-                  <div className="settings-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
-                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <UserSquare2 className="h-4 w-4 text-orange-300" />
-                        نام شرکت
+                <Card className="gap-0 rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
+                  <CardContent className="flex flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-3" dir="ltr">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-emerald-300/15 bg-emerald-400/10 text-emerald-300">
+                        <FileSpreadsheet className="size-4" />
                       </span>
-                      <input
-                        name="companyName"
-                        value={cardMeta.companyName}
-                        onChange={handleMetaChange}
-                        dir="rtl"
-                        placeholder={defaultCompanyName}
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                    </label>
-
-                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "" : "hidden"}`}>
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <WalletCards className="h-4 w-4 text-orange-300" />
-                        قیمت بسته
-                      </span>
-                      <input
-                        name="price"
-                        value={cardMeta.price}
-                        onChange={handleMetaChange}
-                        dir="ltr"
-                        placeholder="مثال: 200 AFN"
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                      <div className="flex items-center gap-2" dir="rtl" aria-label="رنگ قیمت و بسته">
-                        {["#38bdf8", "#ef4444", "#a78bfa", "#fde047", "#b87333"].map((color) => (
-                          <button
-                            key={color}
-                            type="button"
-                            onClick={() => setCardMeta((current) => ({ ...current, packageColor: color }))}
-                            aria-label={`انتخاب رنگ ${color}`}
-                            aria-pressed={cardMeta.packageColor === color}
-                            className={`h-7 w-7 rounded-full border-2 transition ${cardMeta.packageColor === color ? "scale-110 border-white ring-2 ring-white/40" : "border-white/30 hover:scale-105"}`}
-                            style={{ backgroundColor: color }}
-                          />
-                        ))}
-                      </div>
-                    </label>
-
-                    <label className="flex flex-col gap-2">
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <Image className="h-4 w-4 text-orange-300" />
-                        لوگوی کارت
-                      </span>
-                      <input
-                        ref={logoInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={(event) => {
-                          const file = event.target.files?.[0];
-                          handleLogoFile(file);
-                        }}
-                        className="hidden"
-                      />
-                      <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2">
-                        <button
-                          type="button"
-                          onClick={() => logoInputRef.current?.click()}
-                          className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-white/25"
-                        >
-                          انتخاب
-                        </button>
-                        <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-white/65">
-                          {cardMeta.logoName}
-                        </span>
-                        {cardMeta.logoSrc !== defaultLogoSrc && (
-                          <button
-                            type="button"
-                            onClick={resetLogo}
-                            className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/70 transition hover:border-red-400/40 hover:bg-red-500/20 hover:text-red-200"
-                            aria-label="Reset logo"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </label>
-
-                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <Palette className="h-4 w-4 text-orange-300" />
-                        شعار شرکت
-                      </span>
-                      <input
-                        name="slogan"
-                        value={cardMeta.slogan}
-                        onChange={handleMetaChange}
-                        dir="ltr"
-                        placeholder={defaultSlogan}
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                    </label>
-
-                    <div className={`flex flex-col gap-2 rounded-xl border border-white/15 bg-white/10 p-3 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
-                      <label className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-sm font-medium text-white/80" dir="rtl">
-                          <Rows2 className="h-4 w-4 text-orange-300" />
-                          لوگوی دوم در سمت چپ
-                        </span>
-                        <input
-                          name="showLeftLogo"
-                          type="checkbox"
-                          checked={cardMeta.showLeftLogo}
-                          onChange={handleMetaChange}
-                          className="h-4 w-4 cursor-pointer accent-orange-500"
-                        />
-                      </label>
-
-                      {cardMeta.showLeftLogo && (
-                        <div className="flex items-center gap-2 border-t border-white/10 pt-2">
-                          <input
-                            ref={leftLogoInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={(event) => {
-                              const file = event.target.files?.[0];
-                              handleLeftLogoFile(file);
-                            }}
-                            className="hidden"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => leftLogoInputRef.current?.click()}
-                            className="shrink-0 rounded-lg bg-white/15 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-white/25"
-                          >
-                            انتخاب
-                          </button>
-                          <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-white/65">
-                            {cardMeta.leftLogoName}
-                          </span>
-                          {cardMeta.leftLogoSrc !== defaultLogoSrc && (
-                            <button
-                              type="button"
-                              onClick={resetLeftLogo}
-                              className="shrink-0 rounded-lg border border-white/10 p-1.5 text-white/70 transition hover:border-red-400/40 hover:bg-red-500/20 hover:text-red-200"
-                              aria-label="Reset left logo"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <label className="flex flex-col gap-2">
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <WalletCards className="h-4 w-4 text-orange-300" />
-                        نوعیت بسته
-                      </span>
-                      <input
-                        name="packageName"
-                        value={cardMeta.packageName}
-                        onChange={handleMetaChange}
-                        dir="rtl"
-                        placeholder="XXXX"
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                    </label>
-
-                    <div className="flex flex-col gap-2 rounded-xl border border-white/15 bg-white/5 p-3 sm:col-span-2 lg:col-span-3">
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <Lock className="h-4 w-4 text-orange-300" />
-                        تکمیل خودکار با صفر از سمت چپ
-                      </span>
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <label className="flex flex-col gap-1.5">
-                          <span className="text-xs font-medium text-white/65" dir="rtl">
-                            طول نهایی یوزرنیم
-                          </span>
-                          <select
-                            name="usernameLength"
-                            value={cardMeta.usernameLength}
-                            onChange={handleMetaChange}
-                            dir="rtl"
-                            className="w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-sm text-white outline-none transition focus:border-orange-400"
-                          >
-                            <option value="">بدون تغییر</option>
-                            <option value="4">۴ کاراکتر</option>
-                            <option value="5">۵ کاراکتر</option>
-                            <option value="6">۶ کاراکتر</option>
-                            <option value="7">۷ کاراکتر</option>
-                            <option value="8">۸ کاراکتر</option>
-                          </select>
-                        </label>
-
-                        <label className="flex flex-col gap-1.5">
-                          <span className="text-xs font-medium text-white/65" dir="rtl">
-                            طول نهایی رمز
-                          </span>
-                          <select
-                            name="passwordLength"
-                            value={cardMeta.passwordLength}
-                            onChange={handleMetaChange}
-                            dir="rtl"
-                            className="w-full cursor-pointer rounded-lg border border-white/15 bg-slate-900/70 px-3 py-2 text-sm text-white outline-none transition focus:border-orange-400"
-                          >
-                            <option value="">بدون تغییر</option>
-                            <option value="4">۴ کاراکتر</option>
-                            <option value="5">۵ کاراکتر</option>
-                            <option value="6">۶ کاراکتر</option>
-                            <option value="7">۷ کاراکتر</option>
-                            <option value="8">۸ کاراکتر</option>
-                          </select>
-                        </label>
+                      <div className="min-w-0">
+                  <p className="break-all text-[13px] font-semibold text-slate-100">{fileName}</p>
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-emerald-300">
+                          <CheckCircle2 className="size-3" />
+                          <span dir="ltr">{rows.length}</span>
+                          records imported successfully
+                        </p>
                       </div>
                     </div>
+                    <Button type="button" variant="outline" onClick={clearFile} className="h-8 shrink-0 self-end rounded-md border-white/10 bg-white/[0.03] px-2.5 text-[11px] text-slate-300 hover:bg-red-400/10 hover:text-red-200 sm:self-auto">
+                      <X className="size-3.5" />
+                      Remove file
+                    </Button>
+                  </CardContent>
+                  {uploadError && (
+                    <CardContent className="border-t border-amber-300/10 px-5 py-3 text-xs text-amber-200" dir="ltr">
+                      {uploadError}
+                    </CardContent>
+                  )}
+                </Card>
 
-                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "sm:col-span-2 lg:col-span-3" : "hidden"}`}>
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <Router className="h-4 w-4 text-orange-300" />
-                        آی‌پی / آدرس معلومات
-                      </span>
-                      <input
-                        name="ipAddress"
-                        value={cardMeta.ipAddress}
-                        onChange={handleMetaChange}
-                        dir="ltr"
-                        placeholder="مثال: 10.11.12.13"
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-2">
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <UserSquare2 className="h-4 w-4 text-orange-300" />
-                        نام نمایندگی
-                      </span>
-                      <input
-                        name="agencyName"
-                        value={cardMeta.agencyName}
-                        onChange={handleMetaChange}
-                        dir="rtl"
-                        placeholder="XXXX"
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-2">
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <Phone className="h-4 w-4 text-orange-300" />
-                        شماره تماس
-                      </span>
-                      <input
-                        name="phoneNumber"
-                        value={cardMeta.phoneNumber}
-                        onChange={handleMetaChange}
-                        dir="ltr"
-                        placeholder="07XXXXXXXX"
-                        className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-orange-400"
-                      />
-                    </label>
-
-                    <label className={`flex flex-col gap-2 ${cardMeta.cardFormat === "format2" ? "hidden" : ""}`}>
-                      <span className="flex items-center gap-2 text-sm text-white/80" dir="rtl">
-                        <Palette className="h-4 w-4 text-orange-300" />
-                        رنگ هیدر کارت
-                      </span>
-                      <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2">
-                        <input
-                          name="headerColor"
-                          type="color"
-                          value={cardMeta.headerColor}
-                          onChange={handleMetaChange}
-                          className="h-8 w-10 cursor-pointer rounded-lg border border-white/15 bg-transparent"
-                        />
-                        <input
-                          name="headerColor"
-                          value={cardMeta.headerColor}
-                          onChange={handleMetaChange}
-                          dir="ltr"
-                          placeholder="#062460"
-                          className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/35"
-                        />
-                      </div>
-                    </label>
-                  </div>
-                </div>
+                <SettingsPanel
+                  cardMeta={cardMeta}
+                  onMetaChange={handleMetaChange}
+                  onSelectChange={(name, value) => setCardMeta((current) => ({ ...current, [name]: value }))}
+                  onLogoFile={handleLogoFile}
+                  onLeftLogoFile={handleLeftLogoFile}
+                  onResetLogo={resetLogo}
+                  onResetLeftLogo={resetLeftLogo}
+                  logoInputRef={logoInputRef}
+                  leftLogoInputRef={leftLogoInputRef}
+                  defaultCompanyName={defaultCompanyName}
+                  defaultLogoSrc={defaultLogoSrc}
+                  defaultSlogan={defaultSlogan}
+                />
               </div>
             )}
           </div>
 
           {rows.length > 0 && (
-            <div className="screen-only mb-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:justify-end">
-              <button
+            <div className="screen-only flex flex-col justify-end gap-3 sm:flex-row">
+              <Button
+                type="button"
                 onClick={showPreview}
-                className="group relative w-full max-w-xs overflow-hidden rounded-2xl border border-white/25 bg-white/10 px-6 py-4 text-base font-bold text-white shadow-xl transition-all duration-300 hover:scale-[1.02] hover:bg-white/15 sm:w-auto sm:max-w-none sm:px-8"
+                variant="outline"
+                size="lg"
+                className="h-9 rounded-lg border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-slate-200 hover:bg-white/[0.08] hover:text-white"
               >
-                <span className="relative flex items-center justify-center gap-3">
-                  <Rows2 className="h-5 w-5" />
-                  نمایش کارت‌ها
-                </span>
-              </button>
-              <button
+                <Rows2 className="size-4" />
+                Preview cards
+              </Button>
+              <Button
+                type="button"
                 onClick={handlePrint}
                 disabled={isPreparingPrint}
-                className={`group relative w-full max-w-xs overflow-hidden rounded-2xl bg-[linear-gradient(120deg,var(--theme-header),var(--theme-accent))] px-6 py-4 text-base font-bold text-white shadow-2xl shadow-orange-500/30 transition-all duration-300 sm:w-auto sm:max-w-none sm:px-8 ${
-                  isPreparingPrint
-                    ? "cursor-wait opacity-85"
-                    : "cursor-pointer hover:scale-[1.02] hover:shadow-orange-500/50"
-                }`}
+                size="lg"
+                className="h-9 rounded-lg bg-sky-500 px-4 text-xs font-semibold text-white shadow-none hover:bg-sky-400"
               >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-white/0 via-white/20 to-white/0 transition-transform duration-700 group-hover:translate-x-full" />
-                <span className="relative flex items-center justify-center gap-3">
-                  <Printer className="h-5 w-5" />
-                  {isPreparingPrint ? (
-                    "آماده‌سازی چاپ..."
-                  ) : (
-                    <>
-                      چاپ <span dir="ltr">{rows.length}</span> کارت
-                    </>
-                  )}
-                </span>
-              </button>
+                <Printer className="size-4" />
+                {isPreparingPrint ? "Preparing print..." : <>Print <span dir="ltr">{rows.length}</span> cards</>}
+              </Button>
             </div>
           )}
-
           {rows.length > 0 && (isPreviewVisible || isPrintReady) && (
             <div className="relative">
-              <div className="absolute -inset-1 rounded-[32px] bg-[linear-gradient(120deg,var(--theme-header),var(--theme-accent))] blur-lg opacity-30" />
 
               {isPreviewVisible && (
-              <div className="screen-only relative rounded-[28px] border border-white/20 bg-white/5 p-4 backdrop-blur-xl sm:p-6 lg:p-8">
-                <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3" dir="rtl">
+              <div className="screen-only relative rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
+                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3" dir="ltr">
                   <div className="h-7 w-1.5 rounded-full bg-[linear-gradient(to_bottom,var(--theme-header),var(--theme-accent))]" />
-                  <h2 className="text-lg font-bold text-white sm:text-xl">پیش‌نمایش کارت‌ها</h2>
-                  <span className="text-sm text-white/40 sm:mr-auto" dir="ltr">
-                    صفحه {previewPage + 1} از {previewPageCount}
+                  <h2 className="text-sm font-bold text-white">Card preview</h2>
+                  <span className="text-xs text-white/40 sm:mr-auto" dir="ltr">
+                    Page {previewPage + 1} of {previewPageCount}
                   </span>
                 </div>
 
                 <CardList data={cards} pageIndex={previewPage} />
 
                 {previewPageCount > 1 && (
-                  <div className="mt-6 flex items-center justify-center gap-3" dir="rtl">
+                  <div className="mt-6 flex items-center justify-center gap-3" dir="ltr">
                     <button
                       type="button"
                       onClick={() => setPreviewPage((current) => Math.max(current - 1, 0))}
                       disabled={previewPage === 0}
-                      className="flex items-center gap-1 rounded-xl border border-white/20 px-4 py-2 text-sm text-white transition disabled:cursor-not-allowed disabled:opacity-35"
+                      className="flex items-center gap-1 rounded-lg border border-white/20 px-3 py-1.5 text-[13px] text-white transition disabled:cursor-not-allowed disabled:opacity-35"
                     >
-                      <ChevronRight className="h-4 w-4" /> قبلی
+                      <ChevronRight className="h-4 w-4" /> Previous
                     </button>
-                    <span className="text-sm text-white/70" dir="ltr">
+                    <span className="text-xs text-white/70" dir="ltr">
                       {previewPage + 1} / {previewPageCount}
                     </span>
                     <button
                       type="button"
                       onClick={() => setPreviewPage((current) => Math.min(current + 1, previewPageCount - 1))}
                       disabled={previewPage >= previewPageCount - 1}
-                      className="flex items-center gap-1 rounded-xl border border-white/20 px-4 py-2 text-sm text-white transition disabled:cursor-not-allowed disabled:opacity-35"
+                      className="flex items-center gap-1 rounded-lg border border-white/20 px-3 py-1.5 text-[13px] text-white transition disabled:cursor-not-allowed disabled:opacity-35"
                     >
-                      بعدی <ChevronLeft className="h-4 w-4" />
+                      Next <ChevronLeft className="h-4 w-4" />
                     </button>
                   </div>
                 )}
@@ -951,60 +686,58 @@ function App() {
           {cards.length === 0 && !fileName && (
             <div className="screen-only py-16 text-center">
               <div
-                dir="rtl"
-                className="inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-1 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm text-white/50 backdrop-blur-xl"
+                dir="ltr"
+                className="inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-1 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-white/50"
               >
                 <UploadCloud className="h-4 w-4" />
-                <span>برای دیدن کارت‌ها فایل</span>
+                <span>Upload an</span>
                 <span dir="ltr" className="font-medium text-white/70">
                   Excel
                 </span>
-                <span>یا</span>
+                <span>or</span>
                 <span dir="ltr" className="font-medium text-white/70">
                   CSV
                 </span>
-                <span>را انتخاب کنید</span>
+                <span>file to preview your cards.</span>
               </div>
             </div>
           )}
         </div>
       </main>
 
-      <footer className="screen-only relative mt-auto border-t border-white/10 bg-slate-950/30 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-center sm:flex-row sm:px-6 sm:text-left">
-          <p dir="ltr" className="text-xs tracking-wider text-slate-300/70">
+      <footer className="screen-only relative mt-auto border-t border-white/10 bg-slate-950/30">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-3 text-center text-[11px] text-slate-400 sm:flex-row sm:px-6 sm:text-left">
+          <p dir="ltr">
             © 2026 Prepared by Ahmad Seyar Rasoli
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs tracking-wider text-slate-300/70">
-            <span>Developed by</span>
-            <a
-              href="https://portfolio-phi-olive-94.vercel.app/"
-              target="_blank"
-              rel="noreferrer"
-              className="footer-credit-link"
-              aria-label="Ahmad Shah Gouhari portfolio"
-            >
-              <FaHeart className="footer-heart-icon" aria-hidden="true" />
-            </a>
-          </div>
+          <a
+            href="https://portfolio-phi-olive-94.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-slate-400 transition-colors hover:text-slate-200"
+            aria-label="Ahmad Shah Gouhari portfolio"
+          >
+            <span>Developed by Ahmad Shah Gouhari</span>
+            <FaHeart className="size-3 text-rose-400" aria-hidden="true" />
+          </a>
         </div>
       </footer>
 
       {isFormatChoiceVisible && (
         <div className="format-picker-overlay screen-only" role="dialog" aria-modal="true" aria-labelledby="format-picker-title">
-          <div dir="rtl" className="format-picker-modal">
+          <div dir="ltr" className="format-picker-modal">
             <div className="format-picker-icon"><Rows2 className="h-7 w-7" /></div>
-            <h2 id="format-picker-title">فرمت کارت‌ها را انتخاب کنید</h2>
-            <p>برای فایل <span dir="ltr">{fileName}</span> کدام فرمت را می‌خواهید؟</p>
+            <h2 id="format-picker-title">Choose a card format</h2>
+            <p>Choose a layout for <span dir="ltr">{fileName}</span>.</p>
             <div className="format-picker-options">
-              <button type="button" onClick={() => chooseCardFormat("format1")} className="format-option format-option--one">
-                <span className="format-option-title">فرمت اول</span>
-                <span>چیدمان کامل و کلاسیک</span>
+              <button type="button" aria-pressed={cardMeta.cardFormat === "format1"} onClick={() => chooseCardFormat("format1")} className="format-option format-option--one">
+                <span className="format-option-title">Classic layout</span>
+                <span>Detailed card with full branding</span>
               </button>
-              <button type="button" onClick={() => chooseCardFormat("format2")} className="format-option format-option--two">
-                <span className="format-option-title">فرمت دوم</span>
-                <span>چیدمان فشرده با لوگوی حلقه‌ای</span>
+              <button type="button" aria-pressed={cardMeta.cardFormat === "format2"} onClick={() => chooseCardFormat("format2")} className="format-option format-option--two">
+                <span className="format-option-title">Compact layout</span>
+                <span>Compact horizontal card</span>
               </button>
             </div>
           </div>
