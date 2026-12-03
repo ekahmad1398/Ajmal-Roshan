@@ -37,6 +37,8 @@ import SettingsPanel from "./components/SettingsPanel";
 const defaultCompanyName = "Ajmal Roshan Internet Services";
 const defaultCardCompanyName = "شرکت خدمات انترنتی اجمل روشان";
 const defaultLogoSrc = "/logo.png";
+const defaultFormatThreeLogoSrc = "/logo3.jpeg";
+const defaultFormatThreeIpAddress = "10.11.12.22";
 const defaultSlogan = "Ajmal Roshan Fastest Forever";
 const padValueWithLeadingZeros = (value, targetLength) => {
   const valueText = String(value ?? "").trim();
@@ -56,6 +58,12 @@ const initialFormState = {
   passwordLength: "",
   price: "",
   packageColor: "#000000",
+  usernameColor: "",
+  passwordColor: "",
+  priceColor: "",
+  ipColor: "",
+  agencyColor: "",
+  phoneColor: "",
   ipAddress: "",
   agencyName: "",
   phoneNumber: "",
@@ -128,7 +136,7 @@ function App() {
     const nextValue = type === "checkbox" ? checked : type === "text" ? value.toUpperCase() : value;
 
     setCardMeta((current) => {
-      if (name === "cardFormat" && nextValue === "format2") {
+      if (name === "cardFormat" && (nextValue === "format2" || nextValue === "format3")) {
         return {
           ...current,
           cardFormat: nextValue,
@@ -339,11 +347,21 @@ function App() {
         package: deferredCardMeta.packageName.trim() || item.package || "بدون بسته",
         price: deferredCardMeta.price.trim(),
         packageColor: deferredCardMeta.packageColor,
-        ipAddress: deferredCardMeta.ipAddress.trim(),
+        usernameColor: deferredCardMeta.usernameColor,
+        passwordColor: deferredCardMeta.passwordColor,
+        priceColor: deferredCardMeta.priceColor,
+        ipColor: deferredCardMeta.ipColor,
+        agencyColor: deferredCardMeta.agencyColor,
+        phoneColor: deferredCardMeta.phoneColor,
+        ipAddress: deferredCardMeta.cardFormat === "format3"
+          ? defaultFormatThreeIpAddress
+          : deferredCardMeta.ipAddress.trim(),
         agencyName: deferredCardMeta.agencyName.trim() || "نمایندگی ثبت نشده",
         phoneNumber: deferredCardMeta.phoneNumber.trim() || "شماره تماس ثبت نشده",
         companyName: deferredCardMeta.companyName.trim() || defaultCardCompanyName,
-        logoSrc: deferredCardMeta.logoSrc || defaultLogoSrc,
+        logoSrc: deferredCardMeta.cardFormat === "format3"
+          ? defaultFormatThreeLogoSrc
+          : deferredCardMeta.logoSrc || defaultLogoSrc,
         leftLogoSrc: deferredCardMeta.leftLogoSrc || defaultLogoSrc,
         showLeftLogo: deferredCardMeta.showLeftLogo,
         slogan: deferredCardMeta.slogan.trim() || defaultSlogan,
@@ -358,6 +376,12 @@ function App() {
       deferredCardMeta.passwordLength,
       deferredCardMeta.price,
       deferredCardMeta.packageColor,
+      deferredCardMeta.usernameColor,
+      deferredCardMeta.passwordColor,
+      deferredCardMeta.priceColor,
+      deferredCardMeta.ipColor,
+      deferredCardMeta.agencyColor,
+      deferredCardMeta.phoneColor,
       deferredCardMeta.ipAddress,
       deferredCardMeta.agencyName,
       deferredCardMeta.phoneNumber,
@@ -371,7 +395,7 @@ function App() {
   );
 
   const previewPageCount = Math.ceil(
-    rows.length / (cardMeta.cardFormat === "format2" ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE),
+    rows.length / (["format2", "format3"].includes(cardMeta.cardFormat) ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE),
   );
 
   const showPreview = () => {
@@ -385,9 +409,13 @@ function App() {
     setCardMeta((current) => ({
       ...current,
       cardFormat,
-      ...(cardFormat === "format2"
+      ...(cardFormat === "format2" && current.ipAddress === defaultFormatThreeIpAddress
+        ? { ipAddress: "" }
+        : {}),
+      ...(["format2", "format3"].includes(cardFormat)
         ? { headerColor: "#001e73", backgroundColor: "#fe6004" }
         : {}),
+      ...(cardFormat === "format3" ? { ipAddress: defaultFormatThreeIpAddress } : {}),
     }));
     setIsFormatChoiceVisible(false);
   };
@@ -507,6 +535,7 @@ function App() {
                     <SelectContent className="border-white/10 bg-slate-900 text-slate-100">
                       <SelectItem value="format1" className="text-xs">Classic</SelectItem>
                       <SelectItem value="format2" className="text-xs">Compact</SelectItem>
+                      <SelectItem value="format3" className="text-xs">Compact 3</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -739,6 +768,10 @@ function App() {
               <button type="button" aria-pressed={cardMeta.cardFormat === "format2"} onClick={() => chooseCardFormat("format2")} className="format-option format-option--two">
                 <span className="format-option-title">Compact layout</span>
                 <span>Compact horizontal card</span>
+              </button>
+              <button type="button" aria-pressed={cardMeta.cardFormat === "format3"} onClick={() => chooseCardFormat("format3")} className="format-option format-option--two">
+                <span className="format-option-title">Compact layout 3</span>
+                <span>Compact horizontal card with its own default logo and IP</span>
               </button>
             </div>
           </div>

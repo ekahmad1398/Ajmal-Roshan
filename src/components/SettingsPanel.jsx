@@ -21,24 +21,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useState } from "react";
 import { Separator } from "@/components/ui/separator";
+import { useEffect, useState } from "react";
 
 const inputClassName = "h-10 rounded-md border-white/10 bg-slate-950/45 px-3 text-sm text-slate-100 shadow-none placeholder:text-slate-500 focus-visible:border-sky-400/60 focus-visible:ring-1 focus-visible:ring-sky-400/20";
 const selectClassName = "h-10 w-full rounded-md border-white/10 bg-slate-950/45 px-3 text-sm text-slate-100 shadow-none focus-visible:border-sky-400/60 focus-visible:ring-1 focus-visible:ring-sky-400/20";
-const packageColors = [
-  ["Yellow", "#FFFF00"], ["Green", "#008000"], ["Blue", "#0000FF"], ["Red", "#FF0000"],
-  ["Black", "#000000"], ["Pink", "#FFC0CB"], ["Purple", "#800080"], ["Orange", "#FFA500"],
-  ["Turquoise", "#40E0D0"], ["Brown", "#A52A2A"], ["Gray", "#808080"], ["White", "#FFFFFF"],
-  ["Olive", "#808000"], ["Indigo", "#4B0082"], ["Silver", "#C0C0C0"], ["Gold", "#FFD700"],
-  ["Salmon", "#FA8072"], ["Lavender", "#E6E6FA"], ["Burgundy", "#800020"], ["Coral", "#FF7F50"],
-  ["Mustard", "#FFDB58"], ["Emerald", "#50C878"], ["Mint", "#98FF98"], ["Sky Blue", "#87CEEB"],
-  ["Forest Green", "#228B22"], ["Peach", "#FFE5B4"], ["Cream", "#FFFDD0"], ["Amber", "#FFBF00"],
-  ["Sea Green", "#2E8B57"], ["Violet", "#EE82EE"], ["Hot Pink", "#FF1493"], ["Navy", "#000080"],
-  ["Plum", "#8E4585"], ["Royal Blue", "#4169E1"], ["Ivory", "#FFFFF0"], ["Bronze", "#CD7F32"],
-  ["Midnight Blue", "#191970"], ["Lime", "#00FF00"], ["Khaki", "#F0E68C"], ["Ruby", "#E0115F"],
-];
-
 function Field({ icon: Icon, label, htmlFor, children, className = "" }) {
   return (
     <div className={`min-w-0 space-y-2 ${className}`}>
@@ -65,6 +52,105 @@ function SectionHeading({ icon: Icon, title, description }) {
   );
 }
 
+const standardTextColors = [
+  ["Black", "#000000"], ["White", "#FFFFFF"], ["Navy", "#001E73"], ["Blue", "#2563EB"],
+  ["Red", "#EF4444"], ["Green", "#16A34A"], ["Orange", "#F97316"], ["Yellow", "#EAB308"],
+  ["Purple", "#9333EA"], ["Pink", "#EC4899"], ["Gray", "#6B7280"], ["Brown", "#92400E"],
+];
+const customTextColorsStorageKey = "ajmal-roshan-card-custom-text-colors";
+
+function TextColorPicker({ name, value, label, defaultColor, customColors, onAddCustomColor, onSelectChange }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [draftColor, setDraftColor] = useState(value || defaultColor);
+
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={`Choose ${label} text color`}
+        aria-expanded={isOpen}
+        onClick={() => {
+          setDraftColor(value || defaultColor);
+          setIsOpen((open) => !open);
+        }}
+        className="flex h-10 items-center gap-1.5 rounded-md border border-white/10 bg-slate-950/45 px-2 text-[11px] text-slate-300 hover:bg-white/10"
+      >
+        <span className="size-4 rounded-full border border-white/35" style={{ backgroundColor: value || defaultColor }} />
+        Color
+      </button>
+      {isOpen && (
+        <div className="absolute right-0 top-full z-[60] mt-2 w-52 rounded-lg border border-white/10 bg-slate-900 p-2.5 shadow-xl">
+          <p className="mb-2 text-[11px] font-medium text-slate-400">{label} text color</p>
+          <div className="grid grid-cols-6 gap-2">
+            {standardTextColors.map(([colorName, color]) => (
+              <button
+                key={color}
+                type="button"
+                title={`${colorName} ${color}`}
+                aria-label={`${colorName} for ${label}`}
+                aria-pressed={(value || "").toUpperCase() === color}
+                onClick={() => {
+                  onSelectChange(name, color);
+                  setIsOpen(false);
+                }}
+                className={`size-6 rounded-full border ${(value || "").toUpperCase() === color ? "border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
+                style={{ backgroundColor: color }}
+              />
+            ))}
+            {customColors.map((color) => (
+              <button
+                key={color}
+                type="button"
+                title={`Custom ${color}`}
+                aria-label={`Custom color ${color} for ${label}`}
+                aria-pressed={(value || "").toUpperCase() === color}
+                onClick={() => {
+                  onSelectChange(name, color);
+                  setIsOpen(false);
+                }}
+                className={`size-6 rounded-full border ${(value || "").toUpperCase() === color ? "border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
+                style={{ backgroundColor: color }}
+              />
+            ))}
+          </div>
+          <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectChange(name, "");
+                setIsOpen(false);
+              }}
+              className="text-xs text-slate-300 hover:text-white"
+            >
+              Default
+            </button>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="color"
+                aria-label={`Choose a custom color for ${label}`}
+                value={draftColor}
+                onChange={(event) => setDraftColor(event.target.value)}
+                className="size-7 cursor-pointer rounded border border-white/20 bg-transparent p-0.5"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  onAddCustomColor(draftColor);
+                  onSelectChange(name, draftColor);
+                  setIsOpen(false);
+                }}
+                className="rounded-md border border-white/10 px-2 py-1 text-xs text-slate-200 hover:bg-white/10"
+              >
+                Add color
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SettingsPanel({
   cardMeta,
   onMetaChange,
@@ -79,9 +165,34 @@ export default function SettingsPanel({
   defaultLogoSrc,
   defaultSlogan,
 }) {
-  const isCompact = cardMeta.cardFormat === "format2";
-  const [isPackageColorOpen, setIsPackageColorOpen] = useState(false);
+  const isCompact = ["format2", "format3"].includes(cardMeta.cardFormat);
+  const [customTextColors, setCustomTextColors] = useState(() => {
+    try {
+      if (typeof window === "undefined") return [];
+      const savedColors = JSON.parse(window.localStorage.getItem(customTextColorsStorageKey) || "[]");
+      return Array.isArray(savedColors)
+        ? savedColors.filter((color) => typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color))
+        : [];
+    } catch {
+      return [];
+    }
+  });
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(customTextColorsStorageKey, JSON.stringify(customTextColors));
+    } catch {
+      // Keep color selection usable if browser storage is disabled or full.
+    }
+  }, [customTextColors]);
+
+  const addCustomTextColor = (color) => {
+    setCustomTextColors((current) => current.includes(color.toUpperCase())
+      ? current
+      : [...current, color.toUpperCase()]);
+  };
+
+  const colorPickerProps = { customColors: customTextColors, onAddCustomColor: addCustomTextColor, onSelectChange };
   return (
     <Card className="settings-card gap-0 rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
       <CardHeader className="gap-1.5 border-b border-white/[0.07] px-5 py-4 sm:px-6">
@@ -114,18 +225,21 @@ export default function SettingsPanel({
               </Field>
             )}
             <Field icon={WalletCards} label="Package name" htmlFor="packageName">
-              <Input
-                id="packageName"
-                name="packageName"
-                value={cardMeta.packageName}
-                onChange={onMetaChange}
-                placeholder="e.g. Monthly plan"
-                className={inputClassName}
-              />
+              <div className="flex min-w-0 items-center gap-2">
+                <Input
+                  id="packageName"
+                  name="packageName"
+                  value={cardMeta.packageName}
+                  onChange={onMetaChange}
+                  placeholder="e.g. Monthly plan"
+                  className={inputClassName}
+                />
+                {isCompact && <TextColorPicker {...colorPickerProps} name="packageColor" value={cardMeta.packageColor} label="Package" defaultColor="#000000" />}
+              </div>
             </Field>
             {isCompact && (
               <Field icon={WalletCards} label="Package price" htmlFor="price">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <Input
                     id="price"
                     name="price"
@@ -135,51 +249,24 @@ export default function SettingsPanel({
                     placeholder="e.g. 200 AFN"
                     className={inputClassName}
                   />
-                  <details className="relative shrink-0" open={isPackageColorOpen} onToggle={(event) => setIsPackageColorOpen(event.currentTarget.open)}>
-                    <summary
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setIsPackageColorOpen((open) => !open);
-                      }}
-                      aria-label="Choose package color"
-                      title="Choose package color"
-                      className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-white/10 bg-slate-950/45 px-2.5 text-xs text-slate-200 hover:bg-white/10"
-                    >
-                      <span className="size-4 rounded-full border border-white/30" style={{ backgroundColor: cardMeta.packageColor }} />
-                      <span>Color</span>
-                    </summary>
-                    <div className="absolute right-0 top-full z-50 mt-2 grid w-56 grid-cols-8 gap-1.5 rounded-xl border border-white/10 bg-slate-900 p-2 shadow-xl">
-                      {packageColors.map(([name, color]) => (
-                        <button
-                          key={color}
-                          type="button"
-                          title={`${name} ${color}`}
-                          aria-label={`${name} ${color}`}
-                          aria-pressed={cardMeta.packageColor.toUpperCase() === color}
-                          onClick={() => {
-                            onSelectChange("packageColor", color);
-                            setIsPackageColorOpen(false);
-                          }}
-                          className={`size-5 rounded-full border transition hover:scale-110 ${cardMeta.packageColor.toUpperCase() === color ? "scale-110 border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </div>
-                  </details>
+                  <TextColorPicker {...colorPickerProps} name="priceColor" value={cardMeta.priceColor} label="Package price" defaultColor="#000000" />
                 </div>
               </Field>
             )}
-            {isCompact && (
+            {cardMeta.cardFormat === "format2" && (
               <Field icon={Router} label="IP address" htmlFor="ipAddress" className="sm:col-span-2">
-                <Input
-                  id="ipAddress"
-                  name="ipAddress"
-                  value={cardMeta.ipAddress}
-                  onChange={onMetaChange}
-                  dir="ltr"
-                  placeholder="e.g. 10.11.12.13"
-                  className={inputClassName}
-                />
+                <div className="flex min-w-0 items-center gap-2">
+                  <Input
+                    id="ipAddress"
+                    name="ipAddress"
+                    value={cardMeta.ipAddress}
+                    onChange={onMetaChange}
+                    dir="ltr"
+                    placeholder="e.g. 10.11.12.13"
+                    className={inputClassName}
+                  />
+                  <TextColorPicker {...colorPickerProps} name="ipColor" value={cardMeta.ipColor} label="IP address" defaultColor="#062460" />
+                </div>
               </Field>
             )}
           </div>
@@ -196,18 +283,29 @@ export default function SettingsPanel({
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
             {[{ name: "usernameLength", label: "Username length" }, { name: "passwordLength", label: "Password length" }].map(({ name, label }) => (
               <Field key={name} icon={LockKeyhole} label={label} htmlFor={name}>
-                <Select value={cardMeta[name]} onValueChange={(value) => onSelectChange(name, value)}>
-                  <SelectTrigger id={name} className={selectClassName} dir="ltr">
-                    <SelectValue placeholder="No change" />
-                  </SelectTrigger>
-                <SelectContent className="border-sky-200/15 bg-slate-900 text-slate-100">
-                    <SelectItem value="4" className="text-sm">4 characters</SelectItem>
-                    <SelectItem value="5" className="text-sm">5 characters</SelectItem>
-                    <SelectItem value="6" className="text-sm">6 characters</SelectItem>
-                    <SelectItem value="7" className="text-sm">7 characters</SelectItem>
-                    <SelectItem value="8" className="text-sm">8 characters</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center gap-2">
+                  <Select value={cardMeta[name]} onValueChange={(value) => onSelectChange(name, value)}>
+                    <SelectTrigger id={name} className={selectClassName} dir="ltr">
+                      <SelectValue placeholder="No change" />
+                    </SelectTrigger>
+                    <SelectContent className="border-sky-200/15 bg-slate-900 text-slate-100">
+                      <SelectItem value="4" className="text-sm">4 characters</SelectItem>
+                      <SelectItem value="5" className="text-sm">5 characters</SelectItem>
+                      <SelectItem value="6" className="text-sm">6 characters</SelectItem>
+                      <SelectItem value="7" className="text-sm">7 characters</SelectItem>
+                      <SelectItem value="8" className="text-sm">8 characters</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {isCompact && (
+                    <TextColorPicker
+                      {...colorPickerProps}
+                      name={name === "usernameLength" ? "usernameColor" : "passwordColor"}
+                      value={name === "usernameLength" ? cardMeta.usernameColor : cardMeta.passwordColor}
+                      label={name === "usernameLength" ? "Username" : "Password"}
+                      defaultColor="#001e73"
+                    />
+                  )}
+                </div>
               </Field>
             ))}
           </div>
@@ -330,25 +428,31 @@ export default function SettingsPanel({
           />
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
             <Field icon={UserRound} label="Agency name" htmlFor="agencyName">
-              <Input
-                id="agencyName"
-                name="agencyName"
-                value={cardMeta.agencyName}
-                onChange={onMetaChange}
-                placeholder="Agency name"
-                className={inputClassName}
-              />
+              <div className="flex min-w-0 items-center gap-2">
+                <Input
+                  id="agencyName"
+                  name="agencyName"
+                  value={cardMeta.agencyName}
+                  onChange={onMetaChange}
+                  placeholder="Agency name"
+                  className={inputClassName}
+                />
+                {isCompact && <TextColorPicker {...colorPickerProps} name="agencyColor" value={cardMeta.agencyColor} label="Agency" defaultColor="#001e73" />}
+              </div>
             </Field>
             <Field icon={Phone} label="Contact number" htmlFor="phoneNumber">
-              <Input
-                id="phoneNumber"
-                name="phoneNumber"
-                value={cardMeta.phoneNumber}
-                onChange={onMetaChange}
-                dir="ltr"
-                placeholder="07XXXXXXXX"
-                className={inputClassName}
-              />
+              <div className="flex min-w-0 items-center gap-2">
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  value={cardMeta.phoneNumber}
+                  onChange={onMetaChange}
+                  dir="ltr"
+                  placeholder="07XXXXXXXX"
+                  className={inputClassName}
+                />
+                {isCompact && <TextColorPicker {...colorPickerProps} name="phoneColor" value={cardMeta.phoneColor} label="Contact number" defaultColor="#001e73" />}
+              </div>
             </Field>
           </div>
         </section>

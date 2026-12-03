@@ -204,23 +204,23 @@ const FormatOneCard = ({ item }) => {
   );
 };
 
-const FormatTwoCell = ({ icon: Icon, value, valueDir = "rtl", detail = "", className = "", accentColor }) => (
+const FormatTwoCell = ({ icon: Icon, value, valueDir = "rtl", detail = "", className = "", accentColor, valueColor, detailColor }) => (
   <div className={`format-two-cell ${className}`.trim()} style={accentColor ? { "--package-color": accentColor } : undefined}>
     {createElement(Icon, { className: "format-two-icon", "aria-hidden": true })}
     <span className="format-two-text">
-      <span dir={valueDir} className="format-two-value">
-        {value}{detail && <><span className="format-two-price-separator"> - </span><span dir="ltr" className="format-two-detail">{detail}</span></>}
+      <span dir={valueDir} className="format-two-value" style={valueColor ? { color: valueColor } : undefined}>
+        {value}{detail && <><span className="format-two-price-separator"> - </span><span dir="ltr" className="format-two-detail" style={detailColor ? { color: detailColor } : undefined}>{detail}</span></>}
       </span>
     </span>
   </div>
 );
 
-const FormatTwoCard = ({ item }) => {
+const FormatTwoCard = ({ item, isThirdFormat = false }) => {
   const companyName = item.companyName || "شرکت خدمات انترنتی اجمل روشان";
   const logoSrc = item.logoSrc || "/logo.png";
 
   return (
-    <div dir="ltr" className="print-ready-card format-two-card">
+    <div dir="ltr" className={`print-ready-card format-two-card${isThirdFormat ? " format-three-card" : ""}`}>
       <div className="format-two-content">
         <div className="format-two-logo-panel">
           <div className="format-two-logo-ring">
@@ -230,13 +230,13 @@ const FormatTwoCard = ({ item }) => {
 
         <div className="format-two-details">
           <div className="format-two-row format-two-row--top">
-            <FormatTwoCell icon={User} value={item.username} valueDir="ltr" />
-            <FormatTwoCell icon={Lock} value={item.password} valueDir="ltr" />
-            <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} className="format-two-cell--package" accentColor={item.packageColor} />
+            <FormatTwoCell icon={User} value={item.username} valueDir="ltr" valueColor={item.usernameColor} />
+            <FormatTwoCell icon={Lock} value={item.password} valueDir="ltr" valueColor={item.passwordColor} />
+            <FormatTwoCell icon={Package} value={item.package} valueDir="ltr" detail={item.price} className="format-two-cell--package" accentColor={item.packageColor} valueColor={item.packageColor} detailColor={item.priceColor} />
           </div>
           <div className="format-two-row format-two-row--bottom">
-            <FormatTwoCell icon={House} value={item.agencyName} className="format-two-cell--agency" />
-            <FormatTwoCell icon={Phone} value={item.phoneNumber} valueDir="ltr" />
+            <FormatTwoCell icon={House} value={item.agencyName} className="format-two-cell--agency" valueColor={item.agencyColor} />
+            <FormatTwoCell icon={Phone} value={item.phoneNumber} valueDir="ltr" valueColor={item.phoneColor} />
           </div>
         </div>
       </div>
@@ -248,7 +248,7 @@ const FormatTwoCard = ({ item }) => {
         </span>
         <span>
           برای معلومات بسته خود،
-          <span dir="ltr" className="format-two-footer-ip"> {item.ipAddress || "10.11.12.13"} </span>
+          <span dir="ltr" className="format-two-footer-ip" style={{ color: item.ipColor || undefined }}> {item.ipAddress || "10.11.12.13"} </span>
           را در مرورگر تان جستجو کنید
         </span>
         <Globe2 className="format-two-footer-icon" aria-hidden="true" />
@@ -258,7 +258,9 @@ const FormatTwoCard = ({ item }) => {
 };
 
 const Card = ({ item }) => (
-  item.cardFormat === "format2" ? <FormatTwoCard item={item} /> : <FormatOneCard item={item} />
+  item.cardFormat === "format2" ? <FormatTwoCard item={item} />
+    : item.cardFormat === "format3" ? <FormatTwoCard item={item} isThirdFormat />
+      : <FormatOneCard item={item} />
 );
 
 export default memo(Card);

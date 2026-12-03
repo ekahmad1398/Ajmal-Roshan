@@ -6,7 +6,7 @@ export const CARDS_PER_PAGE = 21;
 export const COMPACT_CARDS_PER_PAGE = 42;
 
 const getCardsPerPage = (data = []) => (
-  data[0]?.cardFormat === "format2" ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE
+  ["format2", "format3"].includes(data[0]?.cardFormat) ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE
 );
 
 const chunkCards = (data, cardsPerPage) => {
@@ -20,7 +20,7 @@ const chunkCards = (data, cardsPerPage) => {
 };
 
 const CardList = ({ data, paginate = false, pageIndex = 0 }) => {
-  const isCompact = data[0]?.cardFormat === "format2";
+  const isCompact = ["format2", "format3"].includes(data[0]?.cardFormat);
   const cardsPerPage = getCardsPerPage(data);
   const pages = useMemo(() => chunkCards(data, cardsPerPage), [data, cardsPerPage]);
   const pagesClassName = paginate ? "print-pages" : "preview-pages";
