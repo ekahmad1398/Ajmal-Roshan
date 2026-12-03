@@ -7,6 +7,7 @@ import {
   Router,
   UserRound,
   WalletCards,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,7 +59,7 @@ const standardTextColors = [
 ];
 const customTextColorsStorageKey = "ajmal-roshan-card-custom-text-colors";
 
-function TextColorPicker({ name, value, label, defaultColor, customColors, onAddCustomColor, onSelectChange }) {
+function TextColorPicker({ name, value, label, defaultColor, customColors, onAddCustomColor, onRemoveCustomColor, onSelectChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [openAbove, setOpenAbove] = useState(false);
   const [draftColor, setDraftColor] = useState(value || defaultColor);
@@ -102,19 +103,29 @@ function TextColorPicker({ name, value, label, defaultColor, customColors, onAdd
               />
             ))}
             {customColors.map((color) => (
-              <button
-                key={color}
-                type="button"
-                title={`Custom ${color}`}
-                aria-label={`Custom color ${color} for ${label}`}
-                aria-pressed={(value || "").toUpperCase() === color}
-                onClick={() => {
-                  onSelectChange(name, color);
-                  setIsOpen(false);
-                }}
-                className={`size-6 rounded-full border ${(value || "").toUpperCase() === color ? "border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
-                style={{ backgroundColor: color }}
-              />
+              <span key={color} className="relative block size-6">
+                <button
+                  type="button"
+                  title={`Custom ${color}`}
+                  aria-label={`Custom color ${color} for ${label}`}
+                  aria-pressed={(value || "").toUpperCase() === color}
+                  onClick={() => {
+                    onSelectChange(name, color);
+                    setIsOpen(false);
+                  }}
+                  className={`size-6 rounded-full border ${(value || "").toUpperCase() === color ? "border-white ring-2 ring-sky-300/60" : "border-white/25"}`}
+                  style={{ backgroundColor: color }}
+                />
+                <button
+                  type="button"
+                  title={`Remove custom color ${color}`}
+                  aria-label={`Remove custom color ${color}`}
+                  onClick={() => onRemoveCustomColor(color)}
+                  className="absolute -right-1.5 -top-1.5 grid size-4 place-items-center rounded-full border border-white/20 bg-slate-800 text-slate-200 shadow hover:bg-rose-600 hover:text-white"
+                >
+                  <X className="size-2.5" aria-hidden="true" />
+                </button>
+              </span>
             ))}
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
@@ -129,13 +140,6 @@ function TextColorPicker({ name, value, label, defaultColor, customColors, onAdd
               Default
             </button>
             <div className="flex items-center gap-1.5">
-              <input
-                type="color"
-                aria-label={`Choose a custom color for ${label}`}
-                value={draftColor}
-                onChange={(event) => setDraftColor(event.target.value)}
-                className="size-7 cursor-pointer rounded border border-white/20 bg-transparent p-0.5"
-              />
               <button
                 type="button"
                 onClick={() => {
@@ -147,6 +151,13 @@ function TextColorPicker({ name, value, label, defaultColor, customColors, onAdd
               >
                 Add color
               </button>
+              <input
+                type="color"
+                aria-label={`Choose a custom color for ${label}`}
+                value={draftColor}
+                onChange={(event) => setDraftColor(event.target.value)}
+                className="size-7 cursor-pointer rounded border border-white/20 bg-transparent p-0.5"
+              />
             </div>
           </div>
         </div>
@@ -190,7 +201,16 @@ export default function SettingsPanel({
       : [...current, color.toUpperCase()]);
   };
 
-  const colorPickerProps = { customColors: customTextColors, onAddCustomColor: addCustomTextColor, onSelectChange };
+  const removeCustomTextColor = (color) => {
+    setCustomTextColors((current) => current.filter((savedColor) => savedColor !== color));
+  };
+
+  const colorPickerProps = {
+    customColors: customTextColors,
+    onAddCustomColor: addCustomTextColor,
+    onRemoveCustomColor: removeCustomTextColor,
+    onSelectChange,
+  };
   return (
     <Card className="settings-card !overflow-visible gap-0 rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
       <CardHeader className="gap-1.5 border-b border-white/[0.07] px-5 py-4 sm:px-6">
