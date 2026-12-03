@@ -708,9 +708,12 @@ body::selection {
 
   #printable-area {
     position: absolute !important;
-    top: 3mm;
-    left: 5mm;
-    width: var(--sheet-width);
+    top: 0;
+    left: 0;
+    width: 210mm;
+    height: 297mm;
+    --sheet-width: 210mm;
+    --sheet-height: 297mm;
     margin: 0;
     padding: 0;
   }
