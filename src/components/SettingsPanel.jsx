@@ -60,6 +60,7 @@ const customTextColorsStorageKey = "ajmal-roshan-card-custom-text-colors";
 
 function TextColorPicker({ name, value, label, defaultColor, customColors, onAddCustomColor, onSelectChange }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [openAbove, setOpenAbove] = useState(false);
   const [draftColor, setDraftColor] = useState(value || defaultColor);
 
   return (
@@ -68,8 +69,9 @@ function TextColorPicker({ name, value, label, defaultColor, customColors, onAdd
         type="button"
         aria-label={`Choose ${label} text color`}
         aria-expanded={isOpen}
-        onClick={() => {
+        onClick={(event) => {
           setDraftColor(value || defaultColor);
+          setOpenAbove(window.innerHeight - event.currentTarget.getBoundingClientRect().bottom < 200);
           setIsOpen((open) => !open);
         }}
         className="flex h-10 items-center gap-1.5 rounded-md border border-white/10 bg-slate-950/45 px-2 text-[11px] text-slate-300 hover:bg-white/10"
@@ -78,7 +80,10 @@ function TextColorPicker({ name, value, label, defaultColor, customColors, onAdd
         Color
       </button>
       {isOpen && (
-        <div className="absolute right-0 top-full z-[60] mt-2 w-52 rounded-lg border border-white/10 bg-slate-900 p-2.5 shadow-xl">
+        <div
+          className={`absolute right-0 z-[60] w-52 rounded-lg border border-white/10 bg-slate-900 p-2.5 shadow-xl ${openAbove ? "bottom-full mb-2" : "top-full mt-2"}`}
+          style={{ maxHeight: "70vh", overflowY: "auto" }}
+        >
           <p className="mb-2 text-[11px] font-medium text-slate-400">{label} text color</p>
           <div className="grid grid-cols-6 gap-2">
             {standardTextColors.map(([colorName, color]) => (
@@ -187,7 +192,7 @@ export default function SettingsPanel({
 
   const colorPickerProps = { customColors: customTextColors, onAddCustomColor: addCustomTextColor, onSelectChange };
   return (
-    <Card className="settings-card gap-0 rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
+    <Card className="settings-card !overflow-visible gap-0 rounded-xl border-white/10 bg-slate-950/30 py-0 text-slate-100 shadow-none ring-0">
       <CardHeader className="gap-1.5 border-b border-white/[0.07] px-5 py-4 sm:px-6">
         <div dir="ltr">
           <CardTitle className="text-base font-bold text-white">Card settings</CardTitle>
