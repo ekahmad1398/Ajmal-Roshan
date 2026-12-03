@@ -657,7 +657,7 @@ body::selection {
 @media print {
   @page {
     size: A4;
-    margin: 3mm 5mm;
+    margin: 0;
   }
 
   html,
@@ -708,7 +708,8 @@ body::selection {
 
   #printable-area {
     position: absolute !important;
-    inset: 0 auto auto 0;
+    top: 3mm;
+    left: 5mm;
     width: var(--sheet-width);
     margin: 0;
     padding: 0;
@@ -737,7 +738,7 @@ body::selection {
     position: absolute;
     left: 1.5mm;
     right: auto;
-    bottom: 3.5mm;
+    bottom: 1.5mm;
     z-index: 5;
     padding: 0.2mm 0.5mm;
     border: 0.2mm solid #64748b;
