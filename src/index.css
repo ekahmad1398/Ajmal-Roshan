@@ -10,11 +10,11 @@
   --theme-header: #062460;
   --sheet-width: 200mm;
   --sheet-height: 291mm;
-  --sheet-card-height: 40.8mm;
+  --sheet-card-height: 18.5mm;
   --sheet-columns: 3;
-  --sheet-rows: 7;
+  --sheet-rows: 14;
   --sheet-gap-x: 1.15mm;
-  --sheet-gap-y: 0.9mm;
+  --sheet-gap-y: 2.46mm;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -175,11 +175,16 @@ body::selection {
 .card-page {
   box-sizing: border-box;
   display: grid;
+  position: relative;
   width: var(--sheet-width);
   height: var(--sheet-height);
   grid-template-columns: repeat(var(--sheet-columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--sheet-rows), minmax(0, 1fr));
   gap: var(--sheet-gap-y) var(--sheet-gap-x);
+}
+
+.print-page-number {
+  display: none;
 }
 
 .preview-page {
@@ -198,249 +203,6 @@ body::selection {
   min-width: 0;
   min-height: 0;
   height: 100%;
-}
-
-.card-header-content {
-  min-width: 0;
-}
-
-.print-ready-card {
-  height: 100%;
-}
-
-.print-ready-card[dir="rtl"],
-.print-ready-card [dir="rtl"] {
-  font-family: Calibri, Arial, sans-serif;
-}
-
-.card-body {
-  gap: 10px;
-}
-
-.card-fields {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-
-.card-row {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.card-row-split {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.card-cell {
-  display: flex;
-  min-width: 0;
-  min-height: 50px;
-  align-items: center;
-  border: 1px solid #e7edf5;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #ffffff, #f8fbff);
-  padding: 8px 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-
-.card-cell--accent {
-  border-color: #fed7aa;
-  background: linear-gradient(180deg, #fff7ed, #fff2e2);
-}
-
-.card-cell-content {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.card-cell-meta {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  color: #64748b;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.card-cell--accent .card-cell-meta {
-  color: #ea580c;
-}
-
-.card-cell-icon {
-  flex: 0 0 auto;
-  color: #2563eb;
-  width: 20px;
-  height: 20px;
-}
-
-.card-cell--accent .card-cell-icon {
-  color: #ea580c;
-}
-
-.card-cell-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-cell-label--primary {
-  font-size: 20px;
-}
-
-.card-cell-label--compact {
-  font-size: 16px;
-}
-
-.card-cell-label--package {
-  font-size: 20px;
-}
-
-.card-cell-value {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  width: auto;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #0f172a;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.card-cell-value--primary {
-  font-size: 22px;
-}
-
-.card-row-split > .card-cell:first-child .card-cell-value--primary {
-  font-size: 19px;
-  font-weight: 600;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: normal;
-  line-height: 1.05;
-}
-
-.card-cell-value--compact {
-  font-size: 17px;
-}
-
-.card-cell-value--package {
-  color: #c2410c;
-  font-size: 22px;
-}
-
-.footer-top-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 12px;
-}
-
-.card-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-top: 1px solid #ecf1f7;
-  padding-top: 8px;
-}
-
-.footer-phone {
-  min-width: 0;
-  min-height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border: 1px solid #e7edf5;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #f8fbff, #eef4fb);
-  padding: 8px 12px;
-  color: #334155;
-}
-
-.serial-badge {
-  display: inline-flex;
-  min-width: 70px;
-  min-height: 50px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #dbe4f0;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #edf2f8, #e2e8f0);
-  padding: 8px 15px;
-  color: #334155;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.serial-badge span {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.footer-note {
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #d7e1ee;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #f8fbff, #eff4fa);
-  padding: 9px 12px;
-  color: #020617;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.footer-phone-value {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  width: auto;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #0f172a;
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.footer-phone-label {
-  flex: 0 1 auto;
-  min-width: 0;
-  width: auto;
-  justify-content: flex-start;
-}
-
-.footer-phone-label .card-cell-label {
-  font-size: 18px;
-}
-
-.card-row-split > div {
-  min-width: 0;
-}
-
-.card-footer span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .footer-credit-link {
@@ -530,205 +292,10 @@ body::selection {
   .footer-heart-icon { animation: none; }
 }
 
-.preview-page .print-card {
-  height: var(--sheet-card-height);
-}
-
-.preview-page .print-ready-card {
-  height: 100%;
-  min-height: 0;
-  border-radius: 2.4mm;
-  box-shadow: none;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.preview-page .card-header {
-  min-height: 9.9mm;
-  padding: 0.8mm 0.95mm 1.2mm;
-  display: flex;
-  align-items: center;
-}
-
-.preview-page .card-header-content {
-  width: 100%;
-  min-height: 9.2mm;
-  padding-left: 7.8mm;
-  padding-right: 14.5mm;
-  justify-content: center;
-}
-
-.preview-page .card-header-content--dual-logo {
-  padding-left: 14.5mm;
-  padding-right: 14.5mm;
-}
-
-.preview-page .card-wave--primary svg {
-  height: 1.9mm;
-}
-
-.preview-page .card-wave--secondary svg {
-  height: 2.7mm;
-}
-
-.preview-page .card-wave--glow svg {
-  height: 1.5mm;
-}
-
-.preview-page .card-logo-wrap {
-  width: 8.2mm;
-  height: 8.2mm;
-  flex: 0 0 8.2mm;
-}
-
-.preview-page .card-logo-img {
-  width: 6.4mm;
-  height: 6.4mm;
-}
-
-.preview-page .card-title {
-  font-size: 7.8px;
-  line-height: 1.08;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.preview-page .card-subtitle {
-  font-size: 6.9px;
-  line-height: 1.08;
-  white-space: nowrap;
-}
-
-.preview-page .card-body {
-  height: 100%;
-  padding: 0.7mm;
-  gap: 0.5mm;
-  overflow: hidden;
-  justify-content: space-between;
-}
-
-.preview-page .card-fields {
-  flex: 1 1 auto;
-  gap: 0.52mm;
-  min-height: 0;
-}
-
-.preview-page .card-row {
-  gap: 0.52mm;
-}
-
-.preview-page .card-cell {
-  min-height: 8.1mm;
-  border-radius: 1.5mm;
-  padding: 0.42mm 0.58mm;
-}
-
-.preview-page .card-cell-content {
-  gap: 0.44mm;
-}
-
-.preview-page .card-cell-meta {
-  gap: 0.42mm;
-  font-size: 5.95px;
-}
-
-.preview-page .card-cell-icon {
-  width: 1.95mm;
-  height: 1.95mm;
-}
-
-.preview-page .card-cell-value {
-  font-size: 8.15px;
-}
-
-.preview-page .card-cell-label--primary,
-.preview-page .card-cell-label--package {
-  font-size: 8.6px;
-}
-
-.preview-page .card-cell-label--compact {
-  font-size: 6.7px;
-}
-
-.preview-page .card-cell-value--primary,
-.preview-page .card-cell-value--package {
-  font-size: 9.15px;
-}
-
-.preview-page .card-row-split > .card-cell:first-child .card-cell-value--primary {
-  font-size: 8.1px;
-  font-weight: 600;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: normal;
-}
-
-.preview-page .card-cell-value--compact {
-  font-size: 7.3px;
-}
-
-.preview-page .card-footer {
-  margin-top: 0;
-  padding-top: 0.44mm;
-  gap: 0.44mm;
-  flex-shrink: 0;
-}
-
-.preview-page .footer-top-row {
-  gap: 0.95mm;
-}
-
-.preview-page .footer-phone {
-  min-height: 6.2mm;
-  padding: 0.34mm 0.52mm;
-  gap: 0.7mm;
-  border-radius: 1.25mm;
-}
-
-.preview-page .footer-phone-label {
-  width: auto;
-  font-size: 4.8px;
-}
-
-.preview-page .footer-phone-value {
-  font-size: 8.4px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.preview-page .footer-phone-label .card-cell-label {
-  font-size: 6.2px;
-}
-
-.preview-page .serial-badge {
-  min-width: 13.6mm;
-  min-height: 6.2mm;
-  border-radius: 1.25mm;
-  padding: 0.28mm 0.62mm;
-  font-size: 8.4px;
-}
-
-.preview-page .footer-note {
-  min-height: 3.8mm;
-  padding: 0.28mm 0.46mm;
-  border-radius: 1.25mm;
-  font-size: 5.45px;
-  line-height: 1.2;
-}
-
-.card-page--compact {
-  /* 14 rows leave a visible white gap between cards for easier cutting. */
-  --sheet-rows: 14;
-  --sheet-card-height: 18.5mm;
-  --sheet-gap-y: 2.46mm;
-}
-
-/* Format two: a compact horizontal card based on the supplied Roshan sample. */
+/* Shared horizontal layout for both available formats. */
 .format-two-card {
   --theme-accent: rgb(228, 138, 12);
+  font-family: Calibri, Arial, sans-serif;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -743,15 +310,15 @@ body::selection {
   align-self: center;
 }
 
-.format-three-card {
+.format-red-card {
   --theme-accent: #ee1f30;
 }
 
-.format-three-card .format-two-content::before {
+.format-red-card .format-two-content::before {
   background: linear-gradient(90deg, #c8102e, var(--theme-accent) 64%, #d71932);
 }
 
-.format-three-card .format-two-logo-ring {
+.format-red-card .format-two-logo-ring {
   width: 14.6mm;
   height: 8.2mm;
   border-radius: 1.6mm;
@@ -761,17 +328,17 @@ body::selection {
     0 0.4mm 1.1mm rgba(0, 30, 115, .22);
 }
 
-.format-three-card .format-two-logo {
+.format-red-card .format-two-logo {
   width: 13.8mm;
   height: 7.4mm;
 }
 
-.format-three-card .format-two-footer {
+.format-red-card .format-two-footer {
   background: linear-gradient(90deg, #c8102e, var(--theme-accent) 54%, #a80e26);
   color: #fff;
 }
 
-.format-three-card .format-two-footer-ip {
+.format-red-card .format-two-footer-ip {
   color: #fff;
 }
 
@@ -893,7 +460,7 @@ body::selection {
 }
 
 .format-two-cell--package .format-two-value {
-  color: var(--package-color, #38bdf8);
+  color: var(--package-color, var(--theme-accent, #fe6004));
 }
 
 /* Do not truncate long values in the first row; its grid row grows instead. */
@@ -911,8 +478,8 @@ body::selection {
 }
 
 .format-two-row--top .format-two-cell:not(.format-two-cell--package) .format-two-value {
-  font-size: 9px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 800;
   overflow-wrap: anywhere;
 }
 
@@ -929,7 +496,7 @@ body::selection {
   background: #fff;
   padding: 0.35mm 0.48mm;
   font-size: 10.25px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
 }
@@ -966,7 +533,7 @@ body::selection {
   min-width: 0;
   overflow: hidden;
   font-size: 10.25px;
-  font-weight: 900;
+  font-weight: 700;
   text-overflow: ellipsis;
 }
 
@@ -989,7 +556,7 @@ body::selection {
   overflow: hidden;
   color: var(--theme-accent, #fe6004);
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   text-overflow: ellipsis;
 }
 
@@ -1042,6 +609,7 @@ body::selection {
 
 .format-two-footer-serial {
   position: absolute;
+  z-index: 3;
   top: 50%;
   right: -7mm;
   display: inline-flex;
@@ -1053,7 +621,8 @@ body::selection {
   border: 0.2mm solid #e2e9f2;
   border-radius: 1.2mm;
   background: #fff;
-  color: var(--theme-header, #001e73);
+  color: #001e73 !important;
+  -webkit-text-fill-color: #001e73;
   font-size: 7.5px;
   font-weight: 900;
   line-height: 1;
@@ -1152,15 +721,38 @@ body::selection {
   }
 
   .print-page {
+    position: relative;
     width: var(--sheet-width);
     min-height: var(--sheet-height);
     grid-template-rows: repeat(var(--sheet-rows), minmax(0, 1fr));
-    overflow: hidden;
     align-content: start;
     page-break-after: always;
     break-after: page;
     page-break-inside: avoid;
     break-inside: avoid;
+  }
+
+  .print-page-number {
+    display: none;
+    position: absolute;
+    left: 1.5mm;
+    right: auto;
+    bottom: 3.5mm;
+    z-index: 5;
+    padding: 0.2mm 0.5mm;
+    border: 0.2mm solid #64748b;
+    border-radius: 0.8mm;
+    background: #fff;
+    color: #0f172a;
+    font-size: 6px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .print-pages--numbered .print-page-number {
+    display: block;
   }
 
   .print-page:last-child {
@@ -1184,198 +776,6 @@ body::selection {
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
-  }
-
-  .print-page .card-header {
-    padding: 0.8mm 0.95mm 1.2mm !important;
-    min-height: 9.9mm;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-  }
-
-  .print-page .card-header-content {
-    width: 100% !important;
-    min-height: 9.2mm !important;
-    padding-left: 7.8mm !important;
-    padding-right: 14.5mm !important;
-    justify-content: center !important;
-  }
-
-  .print-page .card-header-content--dual-logo {
-    padding-left: 14.5mm !important;
-    padding-right: 14.5mm !important;
-  }
-
-  .print-page .card-wave--primary svg {
-    height: 1.9mm !important;
-  }
-
-  .print-page .card-wave--secondary svg {
-    height: 2.7mm !important;
-  }
-
-  .print-page .card-wave--glow svg {
-    height: 1.5mm !important;
-  }
-
-  .print-page .card-logo-wrap {
-    width: 8.2mm !important;
-    height: 8.2mm !important;
-    flex: 0 0 8.2mm;
-  }
-
-  .print-page .card-logo-img {
-    width: 6.4mm !important;
-    height: 6.4mm !important;
-  }
-
-  .print-page .card-title {
-    font-size: 7.8px !important;
-    line-height: 1.08 !important;
-    white-space: nowrap !important;
-    text-overflow: ellipsis !important;
-  }
-
-  .print-page .card-subtitle {
-    font-size: 6.9px !important;
-    line-height: 1.08 !important;
-    white-space: nowrap !important;
-  }
-
-  .print-page .card-body {
-    padding: 0.7mm !important;
-    overflow: hidden !important;
-    height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 0.5mm !important;
-  }
-
-  .print-page .card-fields {
-    flex: 1 1 auto;
-    gap: 0.52mm !important;
-    min-height: 0 !important;
-  }
-
-  .print-page .card-row {
-    gap: 0.52mm !important;
-  }
-
-  .print-page .card-cell {
-    min-height: 8.1mm;
-    border-radius: 1.5mm;
-    padding: 0.42mm 0.58mm;
-  }
-
-  .print-page .card-cell-content {
-    gap: 0.44mm !important;
-  }
-
-  .print-page .card-cell-meta {
-    gap: 0.42mm !important;
-    font-size: 5.95px !important;
-  }
-
-  .print-page .card-cell-icon {
-    width: 1.95mm !important;
-    height: 1.95mm !important;
-  }
-
-  .print-page .card-cell-value {
-    font-size: 8.15px !important;
-  }
-
-  .print-page .card-cell-label--primary,
-  .print-page .card-cell-label--package {
-    font-size: 8.6px !important;
-  }
-
-  .print-page .card-cell-label--compact {
-    font-size: 6.7px !important;
-  }
-
-  .print-page .card-cell-value--primary,
-  .print-page .card-cell-value--package {
-    font-size: 9.15px !important;
-  }
-
-  .print-page .card-row-split > .card-cell:first-child .card-cell-value--primary {
-    font-size: 8.1px !important;
-    font-weight: 600 !important;
-    overflow: visible !important;
-    overflow-wrap: anywhere !important;
-    text-overflow: clip !important;
-    white-space: normal !important;
-  }
-
-  .print-page .card-cell-value--compact {
-    font-size: 7.3px !important;
-  }
-
-  .print-page .card-footer {
-    margin-top: 0 !important;
-    padding-top: 0.44mm !important;
-    gap: 0.44mm !important;
-    flex-shrink: 0;
-  }
-
-  .print-page .footer-top-row {
-    gap: 0.95mm !important;
-  }
-
-  .print-page .footer-phone {
-    min-height: 6.2mm;
-    padding: 0.34mm 0.52mm !important;
-    gap: 0.7mm !important;
-    border-radius: 1.25mm !important;
-  }
-
-  .print-page .footer-phone-label {
-    width: auto;
-    font-size: 4.8px !important;
-  }
-
-  .print-page .footer-phone-value {
-    font-size: 8.4px !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    letter-spacing: 0;
-  }
-
-  .print-page .footer-phone-label .card-cell-label {
-    font-size: 6.2px !important;
-  }
-
-  .print-page .card-footer .serial-badge {
-    border-radius: 1.25mm !important;
-    min-width: 13.6mm;
-    min-height: 6.2mm;
-    padding: 0.28mm 0.62mm !important;
-    font-size: 8.4px !important;
-  }
-
-  .print-page .serial-badge span {
-    display: inline-flex !important;
-    align-items: center !important;
-    white-space: nowrap !important;
-  }
-
-  .print-page .footer-note {
-    min-height: 3.8mm;
-    padding: 0.28mm 0.46mm !important;
-    border-radius: 1.25mm !important;
-    font-size: 5.45px !important;
-    line-height: 1.2 !important;
-  }
-
-  .print-page .card-row span,
-  .print-page .card-footer span {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   * {

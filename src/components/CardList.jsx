@@ -1,13 +1,8 @@
 import { memo, useMemo } from "react";
 import Card from "./Card";
 
-export const CARDS_PER_PAGE = 21;
-// 14 rows of three cards in format two leave a clear cutting gap between rows.
+// Both available formats use the same compact print grid.
 export const COMPACT_CARDS_PER_PAGE = 42;
-
-const getCardsPerPage = (data = []) => (
-  ["format2", "format3"].includes(data[0]?.cardFormat) ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE
-);
 
 const chunkCards = (data, cardsPerPage) => {
   const pages = [];
@@ -19,14 +14,13 @@ const chunkCards = (data, cardsPerPage) => {
   return pages;
 };
 
-const CardList = ({ data, paginate = false, pageIndex = 0 }) => {
-  const isCompact = ["format2", "format3"].includes(data[0]?.cardFormat);
-  const cardsPerPage = getCardsPerPage(data);
+const CardList = ({ data, paginate = false, pageIndex = 0, showPageNumbers = false }) => {
+  const cardsPerPage = COMPACT_CARDS_PER_PAGE;
   const pages = useMemo(() => chunkCards(data, cardsPerPage), [data, cardsPerPage]);
-  const pagesClassName = paginate ? "print-pages" : "preview-pages";
-  const pageClassName = `${paginate ? "card-page print-page" : "card-page preview-page"}${
-    isCompact ? " card-page--compact" : ""
-  }`;
+  const pagesClassName = paginate
+    ? `print-pages${showPageNumbers ? " print-pages--numbered" : ""}`
+    : "preview-pages";
+  const pageClassName = paginate ? "card-page print-page" : "card-page preview-page";
   // The preview renders only one page; rendering every card at once makes big Excel files slow.
   const visiblePages = paginate
     ? pages.map((page, index) => ({ page, index }))
@@ -46,6 +40,11 @@ const CardList = ({ data, paginate = false, pageIndex = 0 }) => {
               <Card item={item} />
             </div>
           ))}
+          {paginate && (
+            <span className="print-page-number" aria-label={`Page ${index + 1} of ${pages.length}`}>
+              Page {index + 1} / {pages.length}
+            </span>
+          )}
         </div>
       ))}
     </div>

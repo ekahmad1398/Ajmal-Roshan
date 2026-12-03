@@ -5,13 +5,11 @@ import {
   Palette,
   Phone,
   Router,
-  Rows2,
   UserRound,
   WalletCards,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -53,9 +51,10 @@ function SectionHeading({ icon: Icon, title, description }) {
 }
 
 const standardTextColors = [
-  ["Black", "#000000"], ["White", "#FFFFFF"], ["Navy", "#001E73"], ["Blue", "#2563EB"],
-  ["Red", "#EF4444"], ["Green", "#16A34A"], ["Orange", "#F97316"], ["Yellow", "#EAB308"],
-  ["Purple", "#9333EA"], ["Pink", "#EC4899"], ["Gray", "#6B7280"], ["Brown", "#92400E"],
+  ["Blue", "#0047FF"], ["Orange", "#FF6600"], ["Cyan", "#00B8D9"], ["Lime", "#32CD32"],
+  ["Red", "#FF0000"], ["Magenta", "#DA00FF"], ["Purple", "#9400FF"],
+  ["Navy", "#003B73"], ["Teal", "#00695C"], ["Forest", "#2E7D32"], ["Rose", "#C2185B"],
+  ["Violet", "#6A1B9A"], ["Brick", "#D84315"], ["Charcoal", "#424242"], ["Brown", "#6D4C41"],
 ];
 const customTextColorsStorageKey = "ajmal-roshan-card-custom-text-colors";
 
@@ -156,16 +155,10 @@ export default function SettingsPanel({
   onMetaChange,
   onSelectChange,
   onLogoFile,
-  onLeftLogoFile,
   onResetLogo,
-  onResetLeftLogo,
   logoInputRef,
-  leftLogoInputRef,
-  defaultCompanyName,
   defaultLogoSrc,
-  defaultSlogan,
 }) {
-  const isCompact = ["format2", "format3"].includes(cardMeta.cardFormat);
   const [customTextColors, setCustomTextColors] = useState(() => {
     try {
       if (typeof window === "undefined") return [];
@@ -212,18 +205,6 @@ export default function SettingsPanel({
             description="Set the company and package information shown on each card."
           />
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-            {!isCompact && (
-              <Field icon={UserRound} label="Company name" htmlFor="companyName">
-                <Input
-                  id="companyName"
-                  name="companyName"
-                  value={cardMeta.companyName}
-                  onChange={onMetaChange}
-                  placeholder={defaultCompanyName}
-                  className={inputClassName}
-                />
-              </Field>
-            )}
             <Field icon={WalletCards} label="Package name" htmlFor="packageName">
               <div className="flex min-w-0 items-center gap-2">
                 <Input
@@ -234,11 +215,10 @@ export default function SettingsPanel({
                   placeholder="e.g. Monthly plan"
                   className={inputClassName}
                 />
-                {isCompact && <TextColorPicker {...colorPickerProps} name="packageColor" value={cardMeta.packageColor} label="Package" defaultColor="#000000" />}
+                <TextColorPicker {...colorPickerProps} name="packageColor" value={cardMeta.packageColor} label="Package" defaultColor="#000000" />
               </div>
             </Field>
-            {isCompact && (
-              <Field icon={WalletCards} label="Package price" htmlFor="price">
+            <Field icon={WalletCards} label="Package price" htmlFor="price">
                 <div className="flex items-center gap-2">
                   <Input
                     id="price"
@@ -251,9 +231,8 @@ export default function SettingsPanel({
                   />
                   <TextColorPicker {...colorPickerProps} name="priceColor" value={cardMeta.priceColor} label="Package price" defaultColor="#000000" />
                 </div>
-              </Field>
-            )}
-            {cardMeta.cardFormat === "format2" && (
+            </Field>
+            {cardMeta.cardFormat === "format1" && (
               <Field icon={Router} label="IP address" htmlFor="ipAddress" className="sm:col-span-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <Input
@@ -266,6 +245,16 @@ export default function SettingsPanel({
                     className={inputClassName}
                   />
                   <TextColorPicker {...colorPickerProps} name="ipColor" value={cardMeta.ipColor} label="IP address" defaultColor="#062460" />
+                </div>
+              </Field>
+            )}
+            {cardMeta.cardFormat === "format2" && (
+              <Field icon={Router} label="Printed IP address" htmlFor="format2-ip-color" className="sm:col-span-2">
+                <div className="flex items-center gap-2">
+                  <span id="format2-ip-color" dir="ltr" className="flex h-10 flex-1 items-center rounded-md border border-white/10 bg-slate-950/45 px-3 font-mono text-sm text-slate-100">
+                    10.11.12.22
+                  </span>
+                  <TextColorPicker {...colorPickerProps} name="ipColor" value={cardMeta.ipColor} label="IP address" defaultColor="#FFFFFF" />
                 </div>
               </Field>
             )}
@@ -296,15 +285,13 @@ export default function SettingsPanel({
                       <SelectItem value="8" className="text-sm">8 characters</SelectItem>
                     </SelectContent>
                   </Select>
-                  {isCompact && (
-                    <TextColorPicker
+                  <TextColorPicker
                       {...colorPickerProps}
                       name={name === "usernameLength" ? "usernameColor" : "passwordColor"}
                       value={name === "usernameLength" ? cardMeta.usernameColor : cardMeta.passwordColor}
                       label={name === "usernameLength" ? "Username" : "Password"}
                       defaultColor="#001e73"
-                    />
-                  )}
+                  />
                 </div>
               </Field>
             ))}
@@ -317,7 +304,7 @@ export default function SettingsPanel({
           <SectionHeading
             icon={Palette}
             title="Card branding"
-            description="Choose the logo, tagline, and colors for your card."
+            description="Choose the logo shown on the selected card format."
           />
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
             <Field icon={Image} label="Card logo" htmlFor="logo-upload">
@@ -341,80 +328,6 @@ export default function SettingsPanel({
                 </Button>
               </div>
             </Field>
-
-            {!isCompact && (
-              <Field icon={Palette} label="Company tagline" htmlFor="slogan">
-                <Input
-                  id="slogan"
-                  name="slogan"
-                  value={cardMeta.slogan}
-                  onChange={onMetaChange}
-                  dir="ltr"
-                  placeholder={defaultSlogan}
-                  className={inputClassName}
-                />
-              </Field>
-            )}
-
-            {!isCompact && (
-              <div className="space-y-3 rounded-md border border-white/10 bg-slate-950/35 p-3">
-                <div className="flex items-center justify-between gap-4">
-                  <Label htmlFor="showLeftLogo" className="gap-2 text-sm font-semibold text-slate-300">
-                    <Rows2 className="size-[18px] text-sky-300" aria-hidden="true" />
-                    Show a second logo on the left
-                  </Label>
-                  <Checkbox
-                    id="showLeftLogo"
-                    checked={cardMeta.showLeftLogo}
-                    onCheckedChange={(checked) => onSelectChange("showLeftLogo", checked === true)}
-                    className="size-5 border-white/25 data-checked:border-sky-400 data-checked:bg-sky-500 data-checked:text-white"
-                  />
-                </div>
-                {cardMeta.showLeftLogo && (
-                  <div className="flex min-h-10 items-center gap-2 border-t border-white/[0.08] pt-3">
-                    <input
-                      ref={leftLogoInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={(event) => onLeftLogoFile(event.target.files?.[0])}
-                      className="hidden"
-                    />
-                    <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-slate-400">{cardMeta.leftLogoName}</span>
-                    {cardMeta.leftLogoSrc !== defaultLogoSrc && (
-                      <Button type="button" variant="ghost" size="sm" onClick={onResetLeftLogo} className="h-9 shrink-0 px-2.5 text-xs text-slate-400 hover:bg-red-400/10 hover:text-red-300">
-                        Remove
-                      </Button>
-                    )}
-                    <Button type="button" variant="outline" size="sm" onClick={() => leftLogoInputRef.current?.click()} className="h-9 shrink-0 border-white/10 bg-white/[0.04] px-3 text-xs text-slate-100 hover:bg-white/10">
-                      Choose file
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {!isCompact && (
-              <Field icon={Palette} label="Card header color" htmlFor="headerColor">
-                <div className="flex h-10 items-center gap-2.5 rounded-md border border-white/10 bg-slate-950/45 px-3">
-                  <input
-                    id="headerColor"
-                    name="headerColor"
-                    type="color"
-                    value={cardMeta.headerColor}
-                    onChange={onMetaChange}
-                    className="size-8 cursor-pointer rounded border-0 bg-transparent p-0"
-                  />
-                  <Input
-                    aria-label="Header color code"
-                    name="headerColor"
-                    value={cardMeta.headerColor}
-                    onChange={onMetaChange}
-                    dir="ltr"
-                    className="h-8 border-0 bg-transparent px-1 font-mono text-sm uppercase text-slate-200 shadow-none focus-visible:ring-0"
-                  />
-                </div>
-              </Field>
-            )}
           </div>
         </section>
 
@@ -437,7 +350,7 @@ export default function SettingsPanel({
                   placeholder="Agency name"
                   className={inputClassName}
                 />
-                {isCompact && <TextColorPicker {...colorPickerProps} name="agencyColor" value={cardMeta.agencyColor} label="Agency" defaultColor="#001e73" />}
+                <TextColorPicker {...colorPickerProps} name="agencyColor" value={cardMeta.agencyColor} label="Agency" defaultColor="#001e73" />
               </div>
             </Field>
             <Field icon={Phone} label="Contact number" htmlFor="phoneNumber">
@@ -451,7 +364,7 @@ export default function SettingsPanel({
                   placeholder="07XXXXXXXX"
                   className={inputClassName}
                 />
-                {isCompact && <TextColorPicker {...colorPickerProps} name="phoneColor" value={cardMeta.phoneColor} label="Contact number" defaultColor="#001e73" />}
+                <TextColorPicker {...colorPickerProps} name="phoneColor" value={cardMeta.phoneColor} label="Contact number" defaultColor="#001e73" />
               </div>
             </Field>
           </div>

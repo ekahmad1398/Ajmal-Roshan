@@ -31,15 +31,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import CardList, { CARDS_PER_PAGE, COMPACT_CARDS_PER_PAGE } from "./components/CardList";
+import CardList, { COMPACT_CARDS_PER_PAGE } from "./components/CardList";
 import SettingsPanel from "./components/SettingsPanel";
 
 const defaultCompanyName = "Ajmal Roshan Internet Services";
 const defaultCardCompanyName = "شرکت خدمات انترنتی اجمل روشان";
 const defaultLogoSrc = "/logo.png";
-const defaultFormatThreeLogoSrc = "/logo3.jpeg";
-const defaultFormatThreeIpAddress = "10.11.12.22";
-const defaultSlogan = "Ajmal Roshan Fastest Forever";
+const defaultFormatTwoLogoSrc = "/logo3.jpeg";
+const defaultFormatTwoIpAddress = "10.11.12.22";
 const padValueWithLeadingZeros = (value, targetLength) => {
   const valueText = String(value ?? "").trim();
   const desiredLength = Number(targetLength);
@@ -70,12 +69,7 @@ const initialFormState = {
   companyName: defaultCardCompanyName,
   logoSrc: defaultLogoSrc,
   logoName: "logo.png",
-  leftLogoSrc: defaultLogoSrc,
-  leftLogoName: "logo.png",
-  showLeftLogo: false,
-  slogan: defaultSlogan,
   cardFormat: "format1",
-  headerColor: "#062460",
   backgroundColor: "#e48a0c",
 };
 
@@ -85,15 +79,14 @@ function App() {
   const [cardMeta, setCardMeta] = useState(initialFormState);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+  const [showPrintPageNumbers, setShowPrintPageNumbers] = useState(true);
   const [previewPage, setPreviewPage] = useState(0);
   const [isPrintReady, setIsPrintReady] = useState(false);
   const [isFormatChoiceVisible, setIsFormatChoiceVisible] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef(null);
   const logoInputRef = useRef(null);
-  const leftLogoInputRef = useRef(null);
   const logoObjectUrlRef = useRef(null);
-  const leftLogoObjectUrlRef = useRef(null);
   const dragCounterRef = useRef(0);
   const [isPreparingPrint, startPrintTransition] = useTransition();
   const deferredCardMeta = useDeferredValue(cardMeta);
@@ -136,12 +129,11 @@ function App() {
     const nextValue = type === "checkbox" ? checked : type === "text" ? value.toUpperCase() : value;
 
     setCardMeta((current) => {
-      if (name === "cardFormat" && (nextValue === "format2" || nextValue === "format3")) {
+      if (name === "cardFormat" && (nextValue === "format1" || nextValue === "format2")) {
         return {
           ...current,
           cardFormat: nextValue,
-          headerColor: "#001e73",
-          backgroundColor: "#fe6004",
+          backgroundColor: nextValue === "format2" ? "#ee1f30" : "#fe6004",
         };
       }
 
@@ -153,13 +145,6 @@ function App() {
     if (logoObjectUrlRef.current) {
       URL.revokeObjectURL(logoObjectUrlRef.current);
       logoObjectUrlRef.current = null;
-    }
-  }, []);
-
-  const revokeSelectedLeftLogo = useCallback(() => {
-    if (leftLogoObjectUrlRef.current) {
-      URL.revokeObjectURL(leftLogoObjectUrlRef.current);
-      leftLogoObjectUrlRef.current = null;
     }
   }, []);
 
@@ -180,52 +165,24 @@ function App() {
     }));
   };
 
-  const handleLeftLogoFile = (file) => {
-    if (!file) {
-      return;
-    }
-
-    revokeSelectedLeftLogo();
-
-    const leftLogoSrc = URL.createObjectURL(file);
-    leftLogoObjectUrlRef.current = leftLogoSrc;
-
-    setCardMeta((current) => ({
-      ...current,
-      leftLogoSrc,
-      leftLogoName: file.name,
-    }));
-  };
-
   const resetLogo = () => {
     revokeSelectedLogo();
-    setCardMeta((current) => ({
-      ...current,
-      logoSrc: defaultLogoSrc,
-      logoName: "logo.png",
-    }));
+    setCardMeta((current) => {
+      const isSecondFormat = current.cardFormat === "format2";
+      return {
+        ...current,
+        logoSrc: isSecondFormat ? defaultFormatTwoLogoSrc : defaultLogoSrc,
+        logoName: isSecondFormat ? "logo3.jpeg" : "logo.png",
+      };
+    });
 
     if (logoInputRef.current) {
       logoInputRef.current.value = "";
     }
   };
 
-  const resetLeftLogo = () => {
-    revokeSelectedLeftLogo();
-    setCardMeta((current) => ({
-      ...current,
-      leftLogoSrc: defaultLogoSrc,
-      leftLogoName: "logo.png",
-    }));
-
-    if (leftLogoInputRef.current) {
-      leftLogoInputRef.current.value = "";
-    }
-  };
-
   const clearFile = () => {
     revokeSelectedLogo();
-    revokeSelectedLeftLogo();
     setRows([]);
     setFileName("");
     setCardMeta(initialFormState);
@@ -234,6 +191,7 @@ function App() {
     setPreviewPage(0);
     setIsPrintReady(false);
     setIsFormatChoiceVisible(false);
+    setShowPrintPageNumbers(true);
     setUploadError("");
     dragCounterRef.current = 0;
 
@@ -245,9 +203,6 @@ function App() {
       logoInputRef.current.value = "";
     }
 
-    if (leftLogoInputRef.current) {
-      leftLogoInputRef.current.value = "";
-    }
   };
 
   const handlePrint = () => {
@@ -300,8 +255,7 @@ function App() {
 
   useEffect(() => () => {
     revokeSelectedLogo();
-    revokeSelectedLeftLogo();
-  }, [revokeSelectedLogo, revokeSelectedLeftLogo]);
+  }, [revokeSelectedLogo]);
 
   const handleDragEnter = (event) => {
     event.preventDefault();
@@ -353,18 +307,13 @@ function App() {
         ipColor: deferredCardMeta.ipColor,
         agencyColor: deferredCardMeta.agencyColor,
         phoneColor: deferredCardMeta.phoneColor,
-        ipAddress: deferredCardMeta.cardFormat === "format3"
-          ? defaultFormatThreeIpAddress
+        ipAddress: deferredCardMeta.cardFormat === "format2"
+          ? defaultFormatTwoIpAddress
           : deferredCardMeta.ipAddress.trim(),
         agencyName: deferredCardMeta.agencyName.trim() || "نمایندگی ثبت نشده",
         phoneNumber: deferredCardMeta.phoneNumber.trim() || "شماره تماس ثبت نشده",
         companyName: deferredCardMeta.companyName.trim() || defaultCardCompanyName,
-        logoSrc: deferredCardMeta.cardFormat === "format3"
-          ? defaultFormatThreeLogoSrc
-          : deferredCardMeta.logoSrc || defaultLogoSrc,
-        leftLogoSrc: deferredCardMeta.leftLogoSrc || defaultLogoSrc,
-        showLeftLogo: deferredCardMeta.showLeftLogo,
-        slogan: deferredCardMeta.slogan.trim() || defaultSlogan,
+        logoSrc: deferredCardMeta.logoSrc || defaultLogoSrc,
         cardFormat: deferredCardMeta.cardFormat,
         serialNumber: `#${index + 1}`,
       })) : [],
@@ -387,15 +336,12 @@ function App() {
       deferredCardMeta.phoneNumber,
       deferredCardMeta.companyName,
       deferredCardMeta.logoSrc,
-      deferredCardMeta.leftLogoSrc,
-      deferredCardMeta.showLeftLogo,
-      deferredCardMeta.slogan,
       deferredCardMeta.cardFormat,
     ],
   );
 
   const previewPageCount = Math.ceil(
-    rows.length / (["format2", "format3"].includes(cardMeta.cardFormat) ? COMPACT_CARDS_PER_PAGE : CARDS_PER_PAGE),
+    rows.length / COMPACT_CARDS_PER_PAGE,
   );
 
   const showPreview = () => {
@@ -406,26 +352,33 @@ function App() {
   };
 
   const chooseCardFormat = (cardFormat) => {
-    setCardMeta((current) => ({
-      ...current,
-      cardFormat,
-      ...(cardFormat === "format2" && current.ipAddress === defaultFormatThreeIpAddress
-        ? { ipAddress: "" }
-        : {}),
-      ...(["format2", "format3"].includes(cardFormat)
-        ? { headerColor: "#001e73", backgroundColor: "#fe6004" }
-        : {}),
-      ...(cardFormat === "format3" ? { ipAddress: defaultFormatThreeIpAddress } : {}),
-    }));
+    setCardMeta((current) => {
+      const isCurrentLogoDefault = [defaultLogoSrc, defaultFormatTwoLogoSrc].includes(current.logoSrc);
+      const isSecondFormat = cardFormat === "format2";
+      return {
+        ...current,
+        cardFormat,
+        backgroundColor: isSecondFormat ? "#ee1f30" : "#fe6004",
+        logoSrc: isCurrentLogoDefault
+          ? isSecondFormat ? defaultFormatTwoLogoSrc : defaultLogoSrc
+          : current.logoSrc,
+        logoName: isCurrentLogoDefault
+          ? isSecondFormat ? "logo3.jpeg" : "logo.png"
+          : current.logoName,
+        ...(isSecondFormat
+          ? { ipAddress: defaultFormatTwoIpAddress }
+          : current.ipAddress === defaultFormatTwoIpAddress ? { ipAddress: "" } : {}),
+      };
+    });
     setIsFormatChoiceVisible(false);
   };
 
   const pageStyle = useMemo(
     () => ({
       "--theme-accent": deferredCardMeta.backgroundColor,
-      "--theme-header": deferredCardMeta.headerColor,
+      "--theme-header": "#001e73",
     }),
-    [deferredCardMeta.backgroundColor, deferredCardMeta.headerColor],
+    [deferredCardMeta.backgroundColor],
   );
   const fileExtension = fileName.split(".").pop()?.toUpperCase() || "—";
   const companyDisplayName = cardMeta.companyName === defaultCardCompanyName
@@ -533,9 +486,8 @@ function App() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="border-white/10 bg-slate-900 text-slate-100">
-                      <SelectItem value="format1" className="text-xs">Classic</SelectItem>
-                      <SelectItem value="format2" className="text-xs">Compact</SelectItem>
-                      <SelectItem value="format3" className="text-xs">Compact 3</SelectItem>
+                      <SelectItem value="format1" className="text-xs">Format 1 · Compact</SelectItem>
+                      <SelectItem value="format2" className="text-xs">Format 2 · Roshan</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -625,16 +577,16 @@ function App() {
                 <SettingsPanel
                   cardMeta={cardMeta}
                   onMetaChange={handleMetaChange}
-                  onSelectChange={(name, value) => setCardMeta((current) => ({ ...current, [name]: value }))}
+                  onSelectChange={(name, value) => setCardMeta((current) => (
+                    name === "packageColor" || name === "priceColor"
+                      ? { ...current, packageColor: value, priceColor: value }
+                      : { ...current, [name]: value }
+                  ))}
                   onLogoFile={handleLogoFile}
-                  onLeftLogoFile={handleLeftLogoFile}
                   onResetLogo={resetLogo}
-                  onResetLeftLogo={resetLeftLogo}
                   logoInputRef={logoInputRef}
-                  leftLogoInputRef={leftLogoInputRef}
                   defaultCompanyName={defaultCompanyName}
-                  defaultLogoSrc={defaultLogoSrc}
-                  defaultSlogan={defaultSlogan}
+                  defaultLogoSrc={cardMeta.cardFormat === "format2" ? defaultFormatTwoLogoSrc : defaultLogoSrc}
                 />
               </div>
             )}
@@ -642,6 +594,15 @@ function App() {
 
           {rows.length > 0 && (
             <div className="screen-only flex flex-col justify-end gap-3 sm:flex-row">
+              <label className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={showPrintPageNumbers}
+                  onChange={(event) => setShowPrintPageNumbers(event.target.checked)}
+                  className="size-4 accent-sky-500"
+                />
+                Show page numbers at 95% print scale
+              </label>
               <Button
                 type="button"
                 onClick={showPreview}
@@ -707,7 +668,7 @@ function App() {
 
               {isPrintReady && (
                 <div id="printable-area" className="print-only">
-                  <CardList data={cards} paginate />
+                  <CardList data={cards} paginate showPageNumbers={showPrintPageNumbers} />
                 </div>
               )}
             </div>
@@ -762,16 +723,12 @@ function App() {
             <p>Choose a layout for <span dir="ltr">{fileName}</span>.</p>
             <div className="format-picker-options">
               <button type="button" aria-pressed={cardMeta.cardFormat === "format1"} onClick={() => chooseCardFormat("format1")} className="format-option format-option--one">
-                <span className="format-option-title">Classic layout</span>
-                <span>Detailed card with full branding</span>
-              </button>
-              <button type="button" aria-pressed={cardMeta.cardFormat === "format2"} onClick={() => chooseCardFormat("format2")} className="format-option format-option--two">
-                <span className="format-option-title">Compact layout</span>
+                <span className="format-option-title">Format 1 · Compact</span>
                 <span>Compact horizontal card</span>
               </button>
-              <button type="button" aria-pressed={cardMeta.cardFormat === "format3"} onClick={() => chooseCardFormat("format3")} className="format-option format-option--two">
-                <span className="format-option-title">Compact layout 3</span>
-                <span>Compact horizontal card with its own default logo and IP</span>
+              <button type="button" aria-pressed={cardMeta.cardFormat === "format2"} onClick={() => chooseCardFormat("format2")} className="format-option format-option--two">
+                <span className="format-option-title">Format 2 · Roshan</span>
+                <span>Red compact card with its own logo and IP</span>
               </button>
             </div>
           </div>
