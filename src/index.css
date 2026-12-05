@@ -667,7 +667,7 @@ body::selection {
 @media print {
   @page {
     size: A4;
-    margin: 3mm;
+    margin: 5mm;
   }
 
   html,
@@ -720,10 +720,11 @@ body::selection {
     position: absolute !important;
     top: 0;
     left: 0;
-    width: 204mm;
-    height: 291mm;
-    --sheet-width: 204mm;
-    --sheet-height: 291mm;
+    width: 200mm;
+    height: 287mm;
+    --sheet-width: 200mm;
+    --sheet-height: 287mm;
+    --sheet-gap-y: 2.15mm;
     margin: 0;
     padding: 0;
   }
