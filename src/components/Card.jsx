@@ -44,10 +44,10 @@ const Card = ({ item }) => {
           <Tag className="format-two-footer-serial-icon" aria-hidden="true" />
           {item.serialNumber}
         </span>
-        <span>
-          برای معلومات بسته خود،
-          <span dir="ltr" className="format-two-footer-ip" style={{ color: item.ipColor || undefined }}> {item.ipAddress || "10.11.12.13"} </span>
-          را در مرورگر تان جستجو کنید
+        <span className="format-two-footer-message">
+          {"د خپل پکیج معلوماتو لپاره، په خپل براوزر کې د"}
+          <span dir="ltr" className="format-two-footer-ip" style={{ color: item.ipColor || undefined }}> {item.ipAddress || "10.11.12.22"} </span>
+          {"لټون وکړئ."}
         </span>
         <Globe2 className="format-two-footer-icon" aria-hidden="true" />
       </div>

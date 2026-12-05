@@ -641,6 +641,10 @@ body::selection {
   letter-spacing: 0.04em;
 }
 
+.format-red-card .format-two-footer-message {
+  font-size: 5.2px;
+}
+
 .preview-page .format-two-card,
 .print-page .format-two-card {
   min-height: 18.5mm;
@@ -765,7 +769,9 @@ body::selection {
   }
 
   .print-page .print-card {
+    box-sizing: border-box;
     height: var(--sheet-card-height);
+    margin: 0;
     padding: 0;
     page-break-inside: avoid;
     break-inside: avoid;
@@ -773,8 +779,10 @@ body::selection {
   }
 
   .print-page .print-ready-card {
+    box-sizing: border-box;
     height: 100% !important;
     min-height: 0;
+    border: 0.35mm solid var(--theme-accent, #fe6004) !important;
     border-radius: 2.4mm;
     box-shadow: none !important;
     overflow: hidden !important;
