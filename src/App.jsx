@@ -63,7 +63,7 @@ const initialFormState = {
   ipColor: "",
   agencyColor: "",
   phoneColor: "",
-  ipAddress: "",
+  ipAddress: "10.11.12.13",
   agencyName: "",
   phoneNumber: "",
   companyName: defaultCardCompanyName,

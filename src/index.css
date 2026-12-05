@@ -601,9 +601,11 @@ body::selection {
 }
 
 .format-two-footer-icon {
+  display: inline-block;
   width: 2.25mm;
   height: 2.25mm;
   flex: 0 0 auto;
+  vertical-align: middle;
   color: #fff;
 }
 
@@ -643,8 +645,10 @@ body::selection {
 
 .format-red-card .format-two-footer-message {
   flex: 1 1 auto;
+  padding-right: 3px;
   font-size: 5.2px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .preview-page .format-two-card,

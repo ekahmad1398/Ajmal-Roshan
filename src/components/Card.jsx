@@ -45,11 +45,16 @@ const Card = ({ item }) => {
           {item.serialNumber}
         </span>
         <span className="format-two-footer-message">
-          {"د خپل پکیج معلوماتو لپاره، په خپل براوزر کې د"}
+          {isSecondFormat
+            ? "د خپل پکیج معلوماتو لپاره، په خپل براوزر کې د"
+            : "برای معلومات بسته خود"}
           <span dir="ltr" className="format-two-footer-ip" style={{ color: item.ipColor || undefined }}> {item.ipAddress || "10.11.12.22"} </span>
-          {"لټون وکړئ."}
+          {isSecondFormat
+            ? "لټون وکړئ."
+            : "را در مرورگر تان جستجو کنید."}
+          {" "}
+          <Globe2 className="format-two-footer-icon" aria-hidden="true" />
         </span>
-        <Globe2 className="format-two-footer-icon" aria-hidden="true" />
       </div>
     </div>
   );
