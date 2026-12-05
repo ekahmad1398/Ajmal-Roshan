@@ -642,7 +642,9 @@ body::selection {
 }
 
 .format-red-card .format-two-footer-message {
+  flex: 1 1 auto;
   font-size: 5.2px;
+  text-align: center;
 }
 
 .preview-page .format-two-card,
